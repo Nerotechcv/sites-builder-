@@ -1,5 +1,5 @@
 // ===== إعدادات منشئ المواقع =====
-// ضع هنا رابط Apps Script بعد النشر (Deploy > Web app). ما دام فارغاً يعمل الموقع بوضع التجربة.
+//const API_URL = 'https://script.google.com/macros/s/AKfycbyty9fyo8rqKkYAKvea41yC7uol8ihfjj1IaZib-QgXNDu3K9F8OZIVwuMV5kUEOew/exec';
 const API_URL = 'PUT_YOUR_APPS_SCRIPT_URL_HERE';
 
 // العنوان الذي تظهر عليه مواقع الزبائن (بدون / في النهاية)
