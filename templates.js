@@ -50,7 +50,8 @@ h2.title{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;line-height:1.3;marg
 .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem}
-.logo img{height:44px;width:44px;object-fit:contain;border-radius:10px}
+.lgc{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.lgc img{width:72%;height:72%;object-fit:contain}
 .links{display:flex;gap:26px;font-weight:500}.links a{opacity:.85}.links a:hover{opacity:1;color:var(--a)}
 .menu-btn{display:none;background:none;border:0;color:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:38px}
@@ -255,17 +256,17 @@ body.bold{background:#fffaf4;color:#221a14}
 
     const header = `
 <nav class="nav"><div class="wrap">
-  <a class="logo" href="#home">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(name)}</span></a>
+  <a class="logo" href="#home">${logo ? `<span class="lgc"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
   <div class="links" id="links">${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join('')}</div>
   ${t.id === 'bold' && waLink ? `<a class="btn btn-a" href="${waLink}"${tgt}>اطلب الآن</a>` : ''}
   <button class="menu-btn" aria-label="القائمة" onclick="document.getElementById('links').classList.toggle('on')">${ic('menu', 26)}</button>
 </div></nav>`;
 
     const about = d.about ? (t.id === 'bold'
-      ? `<section class="about" id="about"><div class="wrap reveal"><div class="big">${esc(name.trim().charAt(0))}</div><div><span class="eyebrow">من نحن</span><h2 class="title">تعرّف على ${esc(name)}</h2><p class="lead">${nl(d.about)}</p></div></div></section>`
+      ? `<section class="about" id="about"><div class="wrap reveal"><div class="big">${esc(name.trim().charAt(0))}</div><div><span class="eyebrow">من نحن</span><h2 class="title">${esc(d.aboutTitle || 'تعرّف على ' + name)}</h2><p class="lead">${nl(d.about)}</p></div></div></section>`
       : t.id === 'clean'
-        ? `<section class="about" id="about"><div class="wrap reveal"><div><span class="eyebrow">من نحن</span><h2 class="title">قصتنا وما نقدمه</h2></div><p class="lead">${nl(d.about)}</p></div></section>`
-        : `<section class="about" id="about"><div class="wrap reveal"><span class="eyebrow">من نحن</span><h2 class="title">${esc(name)}</h2><p class="lead">${nl(d.about)}</p><div class="line"></div></div></section>`)
+        ? `<section class="about" id="about"><div class="wrap reveal"><div><span class="eyebrow">من نحن</span><h2 class="title">${esc(d.aboutTitle || 'قصتنا وما نقدمه')}</h2></div><p class="lead">${nl(d.about)}</p></div></section>`
+        : `<section class="about" id="about"><div class="wrap reveal"><span class="eyebrow">من نحن</span><h2 class="title">${esc(d.aboutTitle || name)}</h2><p class="lead">${nl(d.about)}</p><div class="line"></div></div></section>`)
       : '';
 
     const services = sv.length ? `
@@ -342,7 +343,7 @@ ${logo ? `<link rel="icon" href="${esc(logo)}">` : ''}
     name: 'شركة النور للطاقة',
     slogan: 'حلول طاقة شمسية متكاملة لبيتك ومشروعك',
     about: 'نقدم منذ سنوات تصميم وتركيب منظومات الطاقة الشمسية للمنازل والمحلات والمشاريع، مع ضمان وصيانة دورية وفريق فني محترف.',
-    phone: '07700000000', whatsapp: '07700000000', address: 'الحلة - شارع 40', hours: 'السبت - الخميس، 9 صباحاً - 9 مساءً',
+    phone: '07700000000', whatsapp: '07700000000', address: 'بغداد - المنصور، شارع 14 رمضان', hours: 'السبت - الخميس، 9 صباحاً - 9 مساءً',
     services: [
       { title: 'تركيب المنظومات', desc: 'تصميم وتركيب منظومات بجميع القدرات.' },
       { title: 'الصيانة الدورية', desc: 'فحص وتنظيف الألواح والبطاريات.' },

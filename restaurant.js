@@ -12,9 +12,13 @@
     home: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     arrow: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
     search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
   });
   const ic = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+  const accent = t => { const w = String(t).trim().split(/\s+/); if (w.length < 3) return esc(t); const k = Math.ceil(w.length / 2); return esc(w.slice(0, k).join(' ')) + ' <em>' + esc(w.slice(k).join(' ')) + '</em>'; };
+  const num = p => Number(String(p ?? '').replace(/[^\d]/g, '')) || 0;
   const price = p => { p = String(p ?? '').trim(); if (!p) return ''; return /^\d+$/.test(p) ? Number(p).toLocaleString('en') + ' د.ع' : esc(p); };
 
   const BASE = `
@@ -35,7 +39,8 @@ section{padding:80px 0}
 .nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem}
-.logo img{width:46px;height:46px;object-fit:contain;border-radius:50%}
+.lgc{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.lgc img{width:72%;height:72%;object-fit:contain}
 .links{display:flex;gap:28px;font-weight:500}.links a:hover{color:var(--a)}
 .mb{display:none;background:none;border:0;cursor:pointer}
 .feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
@@ -61,7 +66,33 @@ section{padding:80px 0}
 .mi .x{flex:1}.mi b{display:block;font-size:1.03rem}.mi small{display:block;opacity:.7;line-height:1.6}
 .mi .r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .mi .p{font-weight:800;color:var(--a);white-space:nowrap}
-.add{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:var(--on)}
+.add{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:var(--on);border:0;cursor:pointer;transition:.15s}
+.add:active{transform:scale(.88)}
+.cartb{position:fixed;bottom:20px;right:20px;z-index:65;display:none;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:0;background:var(--a);color:var(--on);font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+.cartb.on{display:inline-flex}.cartb.bump{animation:bp .35s}
+@keyframes bp{50%{transform:scale(1.12)}}
+.cartb i{font-style:normal;background:var(--on);color:var(--a);min-width:24px;height:24px;border-radius:99px;display:grid;place-items:center;font-size:.85rem;padding:0 6px}
+.cdr{position:fixed;inset:0;z-index:90;display:none}.cdr.on{display:block}
+.cbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.cp{position:absolute;top:0;bottom:0;right:0;width:min(420px,100%);background:var(--pn,#fff);color:var(--pt,#1b1b1b);overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:12px;animation:sl .25s ease}
+@keyframes sl{from{transform:translateX(100%)}}
+.ch{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem}
+.ch button{background:none;border:0;font-size:1.4rem;cursor:pointer;color:inherit;width:40px;height:40px}
+.cr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)}
+.cr .n{flex:1}.cr .n b{display:block}.cr .n small{opacity:.7}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(127,127,127,.4);background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+.q span{min-width:22px;text-align:center;font-weight:800}
+.ctot{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;padding:6px 0}
+.ctot b{color:var(--a)}
+.cp form{display:flex;flex-direction:column;gap:10px}
+.cp label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem}
+.cp input,.cp textarea{padding:12px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;font-size:16px;color:inherit;outline:none;font-family:inherit}
+.cp input:focus,.cp textarea:focus{border-color:var(--a)}
+.cp .seg{display:flex;gap:8px}.cp .seg label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px solid rgba(127,127,127,.35);border-radius:12px;cursor:pointer}
+.cp .seg input{accent-color:var(--a)}
+.cp .send{justify-content:center;border:0;background:#25d366;color:#fff;font-size:1.05rem}
+.cempty{opacity:.7;text-align:center;padding:30px 0}
 .bk2{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center}
 .bform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:26px;border-radius:24px}
 .bform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
@@ -98,7 +129,7 @@ footer .m{opacity:.55;font-size:.8rem;margin-top:10px}
   const noir = {
     id: 'noir', name: 'فخم ليلي', accent: '#e2b46a', on: '#1a1206', font: 'Amiri:wght@400;700',
     css: `
-body.noir{background:#0c0a08;color:#efe8dc}
+body.noir{background:#0c0a08;color:#efe8dc;--pn:#17130f;--pt:#efe8dc}
 .noir .h2,.noir .hero h1,.noir .logo{font-family:'Amiri',serif;font-weight:700}
 .noir .nav{background:rgba(12,10,8,.82);border-bottom:1px solid rgba(226,180,106,.12)}
 @media(max-width:860px){.noir .links{background:#0c0a08}}
@@ -141,7 +172,7 @@ body.noir{background:#0c0a08;color:#efe8dc}
   const garden = {
     id: 'garden', name: 'أخضر دافئ', accent: '#0f4a32', on: '#fff', font: 'El+Messiri:wght@500;700',
     css: `
-body.garden{background:#faf4e8;color:#1f2a22}
+body.garden{background:#faf4e8;color:#1f2a22;--pn:#fffaf1;--pt:#1f2a22}
 .garden .h2,.garden .hero h1,.garden .logo{font-family:'El Messiri',sans-serif;font-weight:700}
 .garden .nav{background:var(--a);color:#fff}
 .garden .nav .btn-a{background:#e9b949;color:#1f2a22}
@@ -184,14 +215,23 @@ body.garden{background:#faf4e8;color:#1f2a22}
   const app = {
     id: 'app', name: 'شكل تطبيق', accent: '#10352a', on: '#fff', font: '',
     css: `
-body.app{background:#f7f6f2;color:#16211c}
+body.app{background:#f7f6f2;color:#16211c;--pn:#fff;--pt:#16211c}
+@media(max-width:860px){.app .cartb{bottom:96px}}
 .app .h2{font-weight:800;font-size:clamp(1.5rem,4vw,2.1rem)}
 .app .nav{background:rgba(247,246,242,.92)}
-.app .logo{flex-direction:column;gap:0;line-height:1.2;text-align:center}
-.app .logo small{font-size:.7rem;letter-spacing:3px;color:#b8975a;font-weight:700}
 @media(max-width:860px){.app .links{background:#f7f6f2}}
 .app .sr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:12px 20px;box-shadow:0 6px 20px -12px rgba(0,0,0,.2);margin:6px 0 18px;color:#7a837e}
-.app .sr input{border:0;outline:0;flex:1;background:none;font-size:16px}
+.app .sr input{border:0;outline:0;flex:1;background:none;font-size:16px;color:#16211c}
+.app .srw{position:relative;z-index:20}
+.app .sres{position:absolute;top:calc(100% - 10px);inset-inline:0;background:#fff;border-radius:20px;box-shadow:0 20px 40px -15px rgba(0,0,0,.35);padding:8px;display:none;max-height:360px;overflow-y:auto}
+.app .sres.on{display:block}
+.app .sr1{display:flex;align-items:center;gap:8px;padding:4px}
+.app .srn{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:start;color:inherit}
+.app .srn:hover{background:#f3f1ea}.app .srn small{color:var(--a);font-weight:800;white-space:nowrap}
+.app .sres .add{flex:none;font-size:1.2rem;font-weight:700}
+.app .sre{padding:16px;text-align:center;color:#7a837e}
+.mi.hl{animation:hl 1.6s}
+@keyframes hl{0%,40%{box-shadow:0 0 0 3px var(--a)}}
 .app .hero{padding:10px 0 20px}
 .app .ban{position:relative;border-radius:30px;overflow:hidden;min-height:380px;display:flex;align-items:center;background:var(--a);color:#fff}
 .app .ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
@@ -230,7 +270,7 @@ body.app{background:#f7f6f2;color:#16211c}
 @media(min-width:861px){.app footer{padding-bottom:40px}.app .fwa{display:grid}}`,
     hero: c => `
 <header class="hero" id="home"><div class="wrap">
-  <label class="sr">${ic('search')}<input id="q" placeholder="ابحث عن طبق…" oninput="srch(this.value)"></label>
+  <div class="srw"><label class="sr">${ic('search')}<input id="q" type="search" placeholder="ابحث عن طبق…" oninput="srch(this.value)" autocomplete="off"></label><div class="sres" id="sres"></div></div>
   <div class="ban">${c.cover ? `<img src="${esc(c.cover)}" alt="">` : ''}
     <div class="in"><div class="k">${esc(c.d.tagline || 'أكل طيب · مزاج طيب')}</div>
     <h1>${c.d.slogan ? nl(c.d.slogan) : esc(c.d.name || '')}</h1>
@@ -253,6 +293,7 @@ body.app{background:#f7f6f2;color:#16211c}
     const logo = url(d.logo), cover = url(d.cover), inside = url(d.inside);
     const cats = (d.menu || []).map(m => ({ cat: m.cat || 'القائمة', items: (m.items || []).filter(i => i && (i.name || '').trim()) })).filter(m => m.items.length);
     const all = cats.flatMap(m => m.items);
+    all.forEach((it, k) => it._k = k);
     let sig = all.filter(i => i.star && url(i.img));
     if (sig.length < 4) sig = sig.concat(all.filter(i => !i.star && url(i.img))).slice(0, 4);
     const gal = (d.gallery || []).map(url).filter(Boolean);
@@ -275,7 +316,7 @@ body.app{background:#f7f6f2;color:#16211c}
 
     const nav = [['#about', 'من نحن'], ['#menu', 'المنيو'], booking && ['#book', 'الحجز'], gal.length && ['#gallery', 'الصور'], ['#contact', 'تواصل']].filter(Boolean);
     const header = `<nav class="nav"><div class="wrap">
-  <a class="logo" href="#home">${logo && t.id !== 'app' ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(name)}</span>${t.id === 'app' ? `<small>${esc(d.kind || 'مطعم')}</small>` : ''}</a>
+  <a class="logo" href="#home">${logo ? `<span class="lgc"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
   <div class="links" id="links">${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join('')}</div>
   ${booking ? `<a class="btn btn-a cta" href="#book">احجز طاولة</a>` : (delivery ? `<a class="btn btn-a cta" href="${waL('مرحباً، أريد أن أطلب')}"${tg}>اطلب الآن</a>` : '')}
   <button class="mb" aria-label="القائمة" onclick="document.getElementById('links').classList.toggle('on')"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
@@ -288,7 +329,7 @@ body.app{background:#f7f6f2;color:#16211c}
 
     const about = d.about || inside ? `<section class="about" id="about"><div class="wrap">
   ${inside ? `<div class="pic rv"><img src="${esc(inside)}" alt="" loading="lazy"></div>` : ''}
-  <div class="rv"><span class="eb">قصتنا</span><h2 class="h2">مكان يجمع <em>الطعم الطيب</em> والأجواء الجميلة</h2>${d.about ? `<p class="lead">${nl(d.about)}</p>` : ''}
+  <div class="rv"><span class="eb">${esc(d.aboutKicker || 'قصتنا')}</span><h2 class="h2">${accent(d.aboutTitle || 'مكان يجمع الطعم الطيب والأجواء الجميلة')}</h2>${d.about ? `<p class="lead">${nl(d.about)}</p>` : ''}
   <div style="margin-top:24px">${c.menuBtnA}</div></div>
 </div></section>` : '';
 
@@ -302,9 +343,9 @@ body.app{background:#f7f6f2;color:#16211c}
   <div class="rv"><span class="eb">قائمة الطعام</span><h2 class="h2">المنيو</h2></div>
   ${cats.length > 1 ? `<div class="chips"><button class="chip on" onclick="pick('all',this)">الكل</button>${cats.map((m, i) => `<button class="chip" onclick="pick('c${i}',this)">${esc(m.cat)}</button>`).join('')}</div>` : ''}
   ${cats.map((m, i) => `<div class="mcat" data-c="c${i}"><h3>${esc(m.cat)}</h3><div class="mlist">${m.items.map(it => `
-    <div class="mi" data-n="${esc((it.name + ' ' + (it.desc || '')).toLowerCase())}">${url(it.img) ? `<img src="${esc(url(it.img))}" alt="" loading="lazy">` : ''}
+    <div class="mi" id="it${it._k}" data-n="${esc((it.name + ' ' + (it.desc || '')).toLowerCase())}">${url(it.img) ? `<img src="${esc(url(it.img))}" alt="" loading="lazy">` : ''}
       <div class="x"><b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}</div>
-      <div class="r">${it.price ? `<span class="p">${price(it.price)}</span>` : ''}${delivery ? `<a class="add" href="${waL('مرحباً، أريد أن أطلب: ' + it.name)}"${tg} aria-label="اطلب ${esc(it.name)}">${ic('plus', 18)}</a>` : ''}</div>
+      <div class="r">${it.price ? `<span class="p">${price(it.price)}</span>` : ''}${delivery ? `<button class="add" type="button" onclick="cAdd(${it._k})" aria-label="أضف ${esc(it.name)} للطلب">${ic('plus', 18)}</button>` : ''}</div>
     </div>`).join('')}</div></div>`).join('')}
 </div></section>` : '';
 
@@ -340,15 +381,54 @@ body.app{background:#f7f6f2;color:#16211c}
   <div class="m">© ${new Date().getFullYear()} جميع الحقوق محفوظة · صُمم بواسطة Neron Sites</div></div></footer>`;
     const fwa = wa ? `<a class="fwa" href="${waL('مرحباً')}"${tg} aria-label="واتساب">${ic('wa', 28)}</a>` : '';
     const tab = t.id === 'app' ? `<nav class="tab"><a href="#home">${ic('home', 22)}الرئيسية</a><a href="#menu">${ic('book', 22)}المنيو</a>
-  <a class="mid" href="${delivery ? waL('مرحباً، أريد أن أطلب') : '#menu'}"${delivery ? tg : ''}><span>${ic('bike', 26)}</span>اطلب</a>
+  <a class="mid" href="#menu" ${delivery ? 'onclick="event.preventDefault();cOpen()"' : ''}><span>${ic('bag', 26)}</span>طلبي</a>
   <a href="${booking ? '#book' : '#contact'}">${ic('cal', 22)}الحجز</a><a href="#contact">${ic('phone', 22)}تواصل</a></nav>` : '';
 
+    const cart = delivery ? `<button class="cartb" id="cartb" type="button" onclick="cOpen()">${ic('bag', 20)} طلبي <i id="cn">0</i></button>
+<div class="cdr" id="cdr"><div class="cbg" onclick="cClose()"></div><div class="cp">
+  <div class="ch"><b>طلبي</b><button type="button" onclick="cClose()" aria-label="إغلاق">✕</button></div>
+  <div id="cl"></div>
+  <div class="ctot" id="ctw">المجموع <b id="ct"></b></div>
+  <form id="cf" onsubmit="return cSend(event)">
+    <div class="seg"><label><input type="radio" name="ty" value="توصيل" checked onchange="cTy()"> توصيل</label><label><input type="radio" name="ty" value="استلام من المطعم" onchange="cTy()"> استلام</label></div>
+    <label>الاسم<input id="cnm" required autocomplete="name"></label>
+    <label>رقم الهاتف<input id="cph" type="tel" required autocomplete="tel" style="direction:ltr;text-align:right"></label>
+    <label id="cadw">العنوان<textarea id="cad" rows="2" required placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
+    <label>ملاحظات (اختياري)<input id="cno" placeholder="مثال: بدون بصل"></label>
+    <button class="btn send" type="submit">${ic('wa', 20)} إرسال الطلب عبر واتساب</button>
+  </form>
+</div></div>` : '';
     const script = `<div class="lb" id="lb" onclick="this.classList.remove('on')"><img id="lbi" alt=""></div>
 <script>{
 const W=${JSON.stringify(wa)};
+const IT=${JSON.stringify(all.map(i => ({ n: i.name, p: num(i.price), s: (i.name + ' ' + (i.desc || '')).toLowerCase() }))).replace(/</g, '\\u003c')};
+const C={};const $=i=>document.getElementById(i);const F=n=>n.toLocaleString('en')+' د.ع';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
+function cDraw(){const ks=Object.keys(C).filter(k=>C[k]>0);let n=0,t=0;ks.forEach(k=>{n+=C[k];t+=C[k]*IT[k].p});
+ if(!$('cartb'))return;$('cn').textContent=n;$('cartb').classList.toggle('on',n>0);
+ $('cl').innerHTML=ks.length?ks.map(k=>'<div class="cr"><div class="n"><b></b><small>'+(IT[k].p?F(IT[k].p):'')+'</small></div><div class="q"><button type="button" onclick="cAdd('+k+',1)">+</button><span>'+C[k]+'</span><button type="button" onclick="cAdd('+k+',-1)">−</button></div></div>').join(''):'<div class="cempty">لم تضف أي طبق بعد</div>';
+ $('cl').querySelectorAll('.cr b').forEach((b,i)=>b.textContent=IT[ks[i]].n);
+ $('ct').textContent=t?F(t):'';$('ctw').style.display=t?'':'none';$('cf').style.display=n?'':'none'}
+window.cAdd=(k,d)=>{C[k]=Math.max(0,(C[k]||0)+(d||1));cDraw();if(!d){const b=$('cartb');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}};
+window.cOpen=()=>{$('cnm').value=$('cnm').value||ls('ns_nm');$('cph').value=$('cph').value||ls('ns_ph');$('cad').value=$('cad').value||ls('ns_ad');cDraw();$('cdr').classList.add('on')};
+window.cClose=()=>$('cdr').classList.remove('on');
+window.cTy=()=>{const d=document.querySelector('[name=ty]:checked').value==='توصيل';$('cadw').style.display=d?'':'none';$('cad').required=d};
+window.cSend=e=>{e.preventDefault();const ks=Object.keys(C).filter(k=>C[k]>0);if(!ks.length)return false;let t=0;
+ const ty=document.querySelector('[name=ty]:checked').value;
+ const lines=ks.map((k,i)=>{const s=C[k]*IT[k].p;t+=s;return (i+1)+') '+IT[k].n+' × '+C[k]+(s?' = '+F(s):'')});
+ let m='طلب جديد من الموقع\\n\\n'+lines.join('\\n')+(t?'\\n\\nالمجموع: '+F(t):'')+'\\n\\nنوع الطلب: '+ty+'\\nالاسم: '+$('cnm').value+'\\nالهاتف: '+$('cph').value;
+ if(ty==='توصيل')m+='\\nالعنوان: '+$('cad').value;if($('cno').value)m+='\\nملاحظات: '+$('cno').value;
+ ls('ns_nm',$('cnm').value);ls('ns_ph',$('cph').value);ls('ns_ad',$('cad').value);
+ const u='https://wa.me/'+W+'?text='+encodeURIComponent(m);const w=window.open(u,'_blank');if(!w)location.href=u;return false};
 window.lbx=s=>{document.getElementById('lbi').src=s;document.getElementById('lb').classList.add('on')};
 window.pick=(c,b)=>{b.parentNode.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.mcat').forEach(m=>m.style.display=c==='all'||m.dataset.c===c?'':'none');if(b.closest('.cats'))document.getElementById('menu').scrollIntoView({behavior:'smooth'})};
-window.srch=v=>{v=v.trim().toLowerCase();document.querySelectorAll('.mcat').forEach(m=>{let n=0;m.querySelectorAll('.mi').forEach(i=>{const s=!v||i.dataset.n.includes(v);i.style.display=s?'':'none';n+=s});m.style.display=n?'':'none'});if(v)document.getElementById('menu').scrollIntoView({behavior:'smooth'})};
+window.srch=v=>{v=v.trim().toLowerCase();const r=$('sres');if(!r)return;
+ if(!v){r.classList.remove('on');return}
+ const m=IT.map((x,k)=>[x,k]).filter(([x])=>x.s.includes(v)).slice(0,8);
+ r.innerHTML=m.length?m.map(([x,k])=>'<div class="sr1"><button type="button" class="srn" onclick="goIt('+k+')"><b></b><small>'+(x.p?F(x.p):'')+'</small></button>'+($('cartb')?'<button type="button" class="add" onclick="cAdd('+k+')" aria-label="أضف">+</button>':'')+'</div>').join(''):'<div class="sre">لا توجد نتائج</div>';
+ r.querySelectorAll('.srn b').forEach((b,i)=>b.textContent=m[i][0].n);r.classList.add('on')};
+window.goIt=k=>{const e=$('it'+k);$('sres').classList.remove('on');if(!e)return;document.querySelectorAll('.mcat').forEach(c=>c.style.display='');e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')};
+document.addEventListener('click',e=>{if(!e.target.closest('.srw')){const r=$('sres');if(r)r.classList.remove('on')}});
 window.bk=e=>{e.preventDefault();const g=id=>document.getElementById(id).value;const m='مرحباً، أريد حجز طاولة\\nالاسم: '+g('bn')+'\\nالتاريخ: '+g('bd')+'\\nالوقت: '+g('bt')+'\\nعدد الأشخاص: '+g('bg');const u='https://wa.me/'+W+'?text='+encodeURIComponent(m);const w=window.open(u,'_blank');if(!w)location.href=u;return false};
 const bd=document.getElementById('bd');if(bd){const t=new Date();bd.min=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>document.getElementById('links').classList.remove('on'));
@@ -364,7 +444,7 @@ ${logo ? `<link rel="icon" href="${esc(logo)}">` : ''}<meta name="theme-color" c
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800${t.font ? '&family=' + t.font : ''}&display=swap" rel="stylesheet">
 <style>${BASE}${t.css}:root{--a:${a};--on:${on}}</style></head>
-<body class="${t.id}">${header}${t.hero(c)}${feats}${about}${sigS}${promo}${menu}${book}${galS}${contact}${footer}${fwa}${tab}${script}</body></html>`;
+<body class="${t.id}">${header}${t.hero(c)}${feats}${about}${sigS}${promo}${menu}${book}${galS}${contact}${footer}${fwa}${cart}${tab}${script}</body></html>`;
   }
   function contrast(hex) {
     const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -379,13 +459,13 @@ ${logo ? `<link rel="icon" href="${esc(logo)}">` : ''}<meta name="theme-color" c
   function sample(tplId) {
     const im = IMG[tplId] || IMG.noir;
     return {
-      name: 'مطعم الريحانة', kind: 'مطعم', tagline: 'مطبخ عصري · أجواء راقية',
+      name: 'مطعم الريحانة', kind: 'مطعم', aboutKicker: 'قصتنا', aboutTitle: 'مكان يجمع الطعم الطيب والأجواء الجميلة', tagline: 'مطبخ عصري · أجواء راقية',
       slogan: 'أطباق مميزة تُحضَّر بحب، في أجواء دافئة تجمعك مع من تحب',
       about: 'نقدم تجربة طعام مختلفة تجمع بين النكهات الشرقية والعالمية، بمكونات طازجة يومياً وفريق طهاة محترف، في مكان مريح يناسب العائلات والأصدقاء.',
       cover: im.cover, inside: im.inside,
-      whatsapp: '07700000000', phone: '07700000000', address: 'الحلة - شارع 60', hours: 'يومياً من 12 ظهراً حتى 12 ليلاً',
+      whatsapp: '07700000000', phone: '07700000000', address: 'بغداد - الكرادة، شارع 62', hours: 'يومياً من 12 ظهراً حتى 12 ليلاً',
       offer: 'خصم 20% على كل الطلبات يوم الجمعة',
-      booking: true, delivery: true, instagram: 'restaurant', facebook: 'restaurant',
+      booking: true, delivery: true, instagram: '', facebook: '',
       menu: [
         { cat: 'الأطباق الرئيسية', items: [
           { name: 'ستيك لحم مشوي', desc: 'قطعة لحم طرية مع صوص الفطر والخضار', price: '25000', img: 'img/r-steak.jpg', star: true },
