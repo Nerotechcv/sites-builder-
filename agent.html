@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الوكلاء | Neron Sites</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:#141b30;--line:#243052;--tx:#e8ecf6;--mut:#93a0bd;--a:#f5b33b;--ok:#2ecc71;--er:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+button,input{font:inherit;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.25rem}.brand span{color:var(--a)}
+main{width:min(1000px,92%);margin:28px auto 60px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+h2{font-size:1.15rem;margin-bottom:12px}
+label{display:block;margin:10px 0 6px;font-weight:500}
+input{width:100%;background:#0e1427;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+input:focus{border-color:var(--a)}
+.btn{border:0;border-radius:12px;padding:11px 20px;font-weight:700;cursor:pointer;background:var(--a);color:#1b1203}
+.btn-g{background:#1c2542;color:var(--tx);border:1px solid var(--line)}
+.btn-sm{padding:6px 12px;font-size:.85rem;border-radius:9px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button.on{background:var(--a);color:#1b1203}
+.err{color:var(--er);min-height:1.3em;margin-top:8px;font-size:.92rem}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>div{flex:1;min-width:180px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:1.8rem;color:var(--a);display:block;line-height:1.2}.stat span{color:var(--mut);font-size:.9rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:560px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}
+td code{direction:ltr;display:inline-block;font-weight:700;color:var(--a)}
+.pill{padding:2px 10px;border-radius:99px;font-size:.78rem}
+.on-p{background:rgba(46,204,113,.15);color:var(--ok)}.off-p{background:rgba(255,107,107,.15);color:var(--er)}
+.newpw{background:#0e1427;border:1px dashed var(--a);border-radius:14px;padding:16px;margin-top:14px;display:none}
+.newpw.on{display:block}
+.newpw code{font-size:1.5rem;font-weight:800;color:var(--a);direction:ltr;display:block;text-align:center;margin:6px 0 12px;letter-spacing:2px}
+.demo{color:var(--a);font-size:.88rem;margin-top:10px}
+a{color:var(--a)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">Neron<span>Sites</span> · الوكلاء</div><button class="btn btn-g btn-sm" id="out" hidden>خروج</button></header>
+<main>
+  <section id="loginV">
+    <div class="box" style="max-width:440px;margin:6vh auto">
+      <div class="tabs"><button class="btn btn-g btn-sm on" data-tab="agent">دخول وكيل</button><button class="btn btn-g btn-sm" data-tab="admin">دخول المدير</button></div>
+      <div id="fAgent"><label>اسم الوكيل</label><input id="ag"><label>كلمة سر الوكيل</label><input id="agp" type="password"></div>
+      <div id="fAdmin" hidden><label>كلمة سر المدير</label><input id="adp" type="password"></div>
+      <div class="err" id="lErr"></div>
+      <button class="btn" style="width:100%" id="lBtn">دخول</button>
+      <p class="demo" id="demoN" hidden>وضع التجربة: الوكيل demo / demo — المدير admin</p>
+    </div>
+  </section>
+
+  <section id="appV" hidden>
+    <div class="stats" id="stats"></div>
+
+    <div class="box">
+      <h2>إصدار كلمة سر لزبون جديد</h2>
+      <div class="row">
+        <div><label>اسم الزبون</label><input id="buyer" placeholder="الاسم بالعربي أو الإنجليزي"></div>
+        <div id="asAgentW" hidden><label>باسم الوكيل (اختياري)</label><input id="asAgent" placeholder="اتركه فارغاً = المدير"></div>
+        <button class="btn" id="mkBtn">إصدار</button>
+      </div>
+      <div class="err" id="mkErr"></div>
+      <div class="newpw" id="newpw">
+        <div style="text-align:center;color:var(--mut)">كلمة السر الجديدة</div>
+        <code id="npw"></code>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-sm" id="cpMsg">نسخ الرسالة للزبون</button>
+          <a class="btn btn-g btn-sm" id="waMsg" target="_blank" style="text-decoration:none">إرسال عبر واتساب</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" id="agentsBox" hidden>
+      <h2>الوكلاء</h2>
+      <div class="row" style="margin-bottom:14px">
+        <div><label>اسم وكيل جديد</label><input id="naName"></div>
+        <div><label>كلمة سره</label><input id="naPass"></div>
+        <button class="btn" id="naBtn">إضافة</button>
+      </div>
+      <div class="err" id="naErr"></div>
+      <div class="tw"><table><thead><tr><th>الوكيل</th><th>كلمة سره</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="agT"></tbody></table></div>
+    </div>
+
+    <div class="box">
+      <h2 id="salesH">مبيعاتي</h2>
+      <input id="flt" placeholder="بحث بالاسم أو كلمة السر أو الرابط" style="margin-bottom:12px">
+      <div class="tw"><table><thead><tr><th>الزبون</th><th>كلمة السر</th><th id="agCol" hidden>الوكيل</th><th>التاريخ</th><th>الموقع</th><th>الحالة</th><th id="actCol" hidden></th></tr></thead><tbody id="sT"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let mode = 'agent', AUTH = {}, DATA = {};
+if (DEMO) $('#demoN').hidden = false;
+const BUILDER = DEMO ? new URL('index.html', location.href).href : SITE_DOMAIN;
+
+$$('[data-tab]').forEach(b => b.onclick = () => {
+  mode = b.dataset.tab; $$('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $('#fAgent').hidden = mode !== 'agent'; $('#fAdmin').hidden = mode !== 'admin';
+});
+$('#lBtn').onclick = async () => {
+  $('#lErr').textContent = '';
+  AUTH = mode === 'admin' ? { adminPass: $('#adp').value } : { agent: $('#ag').value.trim(), pass: $('#agp').value };
+  const ok = await load();
+  if (ok) { $('#loginV').hidden = true; $('#appV').hidden = false; $('#out').hidden = false; }
+};
+$('#out').onclick = () => location.reload();
+
+async function load() {
+  try {
+    const r = await api(mode === 'admin' ? { action: 'admin', ...AUTH } : { action: 'agentLogin', ...AUTH });
+    if (!r.ok) { $('#lErr').textContent = r.error || 'خطأ'; return false; }
+    DATA = mode === 'admin' ? { agents: r.agents, sales: r.passwords } : { sales: r.sales };
+    render(); return true;
+  } catch (e) { $('#lErr').textContent = 'تعذر الاتصال'; return false; }
+}
+
+function render() {
+  const S = DATA.sales || [], admin = mode === 'admin';
+  const built = S.filter(s => s.slug).length;
+  const month = S.filter(s => new Date(s.created).getMonth() === new Date().getMonth() && new Date(s.created).getFullYear() === new Date().getFullYear()).length;
+  $('#stats').innerHTML = [
+    [S.length, 'كلمات سر مباعة'], [month, 'هذا الشهر'], [built, 'مواقع منشورة'],
+    ...(admin ? [[(DATA.agents || []).length, 'وكلاء']] : [])
+  ].map(x => `<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('#salesH').textContent = admin ? 'كل المبيعات' : 'مبيعاتي';
+  $('#agentsBox').hidden = !admin; $('#asAgentW').hidden = !admin;
+  $('#agCol').hidden = !admin; $('#actCol').hidden = !admin;
+  if (admin) {
+    $('#agT').innerHTML = (DATA.agents || []).map(a => {
+      const act = a.active === true || a.active === 'TRUE' || a.active === 'true';
+      return `<tr><td>${esc(a.agent)}</td><td><code>${esc(a.agentPass)}</code></td><td>${S.filter(s => s.agent === a.agent).length}</td>
+      <td><span class="pill ${act ? 'on-p' : 'off-p'}">${act ? 'فعّال' : 'موقوف'}</span></td>
+      <td><button class="btn btn-g btn-sm" data-ta="${esc(a.agent)}">${act ? 'إيقاف' : 'تفعيل'}</button></td></tr>`;
+    }).join('') || '<tr><td colspan="5" style="color:var(--mut)">لا يوجد وكلاء</td></tr>';
+    $$('[data-ta]').forEach(b => b.onclick = async () => { await api({ action: 'toggleAgent', ...AUTH, agent: b.dataset.ta }); load(); });
+  }
+  renderSales();
+}
+function renderSales() {
+  const f = $('#flt').value.trim().toLowerCase(), admin = mode === 'admin';
+  const S = [...(DATA.sales || [])].reverse().filter(s => !f || [s.buyer, s.password, s.slug, s.agent].join(' ').toLowerCase().includes(f));
+  $('#sT').innerHTML = S.map(s => {
+    const on = s.status !== 'stopped';
+    const d = s.created ? new Date(s.created).toLocaleDateString('en-GB') : '';
+    return `<tr><td>${esc(s.buyer)}</td><td><code>${esc(s.password)}</code></td>${admin ? `<td>${esc(s.agent)}</td>` : ''}<td>${d}</td>
+    <td>${s.slug ? `<a href="${esc(siteUrl(s.slug))}" target="_blank">${esc(s.slug)}</a>` : '<span style="color:var(--mut)">لم يُنشأ بعد</span>'}</td>
+    <td><span class="pill ${on ? 'on-p' : 'off-p'}">${on ? 'فعّال' : 'موقوف'}</span></td>
+    ${admin ? `<td><button class="btn btn-g btn-sm" data-tp="${esc(s.password)}">${on ? 'إيقاف' : 'تفعيل'}</button></td>` : ''}</tr>`;
+  }).join('') || `<tr><td colspan="7" style="color:var(--mut)">لا توجد مبيعات بعد</td></tr>`;
+  $$('[data-tp]').forEach(b => b.onclick = async () => { await api({ action: 'togglePass', ...AUTH, password: b.dataset.tp }); load(); });
+}
+$('#flt').oninput = renderSales;
+
+let lastMsg = '';
+$('#mkBtn').onclick = async () => {
+  const buyer = $('#buyer').value.trim(); $('#mkErr').textContent = '';
+  if (!buyer) { $('#mkErr').textContent = 'اكتب اسم الزبون'; return; }
+  const b = $('#mkBtn'); b.disabled = true;
+  try {
+    const body = { action: 'createPass', ...AUTH, buyer };
+    if (mode === 'admin' && $('#asAgent').value.trim()) body.asAgent = $('#asAgent').value.trim();
+    const r = await api(body);
+    if (!r.ok) { $('#mkErr').textContent = r.error; return; }
+    $('#npw').textContent = r.password; $('#newpw').classList.add('on');
+    lastMsg = `مرحباً ${buyer} 👋\nشكراً لشرائك من Neron Sites\n\nرابط إنشاء موقعك:\n${BUILDER}\n\nكلمة السر: ${r.password}\n\nادخل الرابط، اكتب كلمة السر، واختر التصميم واملأ معلوماتك.`;
+    $('#waMsg').href = 'https://wa.me/?text=' + encodeURIComponent(lastMsg);
+    $('#buyer').value = ''; load();
+  } catch (e) { $('#mkErr').textContent = 'تعذر الاتصال'; }
+  finally { b.disabled = false; }
+};
+$('#cpMsg').onclick = () => { navigator.clipboard.writeText(lastMsg).then(() => $('#cpMsg').textContent = 'تم النسخ ✓'); setTimeout(() => $('#cpMsg').textContent = 'نسخ الرسالة للزبون', 1800); };
+
+$('#naBtn').onclick = async () => {
+  const n = $('#naName').value.trim(), p = $('#naPass').value.trim(); $('#naErr').textContent = '';
+  if (!n || !p) { $('#naErr').textContent = 'اكتب الاسم وكلمة السر'; return; }
+  const r = await api({ action: 'addAgent', ...AUTH, agent: n, agentPass: p });
+  if (!r.ok) { $('#naErr').textContent = r.error; return; }
+  $('#naName').value = $('#naPass').value = ''; load();
+};
+</script>
+</body>
+</html>

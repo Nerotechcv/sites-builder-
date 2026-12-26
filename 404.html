@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جارِ التحميل…</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf6;display:grid;place-items:center;min-height:100vh;text-align:center}
+.sp{width:42px;height:42px;border:4px solid #243052;border-top-color:#f5b33b;border-radius:50%;animation:s 1s linear infinite;margin:auto}
+@keyframes s{to{transform:rotate(360deg)}}
+a{color:#f5b33b}
+</style>
+</head>
+<body>
+<div id="msg"><div class="sp"></div></div>
+<script src="/config.js"></script>
+<script src="/templates.js"></script>
+<script src="/restaurant.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  let slug = q.get('s');
+  if (!slug) {
+    const parts = location.pathname.split('/').filter(Boolean);
+    slug = parts.length ? decodeURIComponent(parts[parts.length - 1]).replace(/\.html$/, '') : '';
+  }
+  slug = String(slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const fail = t => { document.getElementById('msg').innerHTML = '<h2>' + t + '</h2><p><a href="' + (DEMO ? 'index.html' : SITE_DOMAIN) + '">اصنع موقعك الآن مع Neron Sites</a></p>'; document.title = t; };
+  if (!slug || slug === 'site' || slug === '404') return fail('الصفحة غير موجودة');
+  try {
+    const r = await api({ action: 'get', slug });
+    if (!r.ok) return fail(r.error === 'stopped' ? 'هذا الموقع متوقف مؤقتاً' : 'الموقع غير موجود');
+    const html = SiteTemplates.buildDoc(r.data, r.template);
+    document.open(); document.write(html); document.close();
+  } catch (e) { fail('تعذر تحميل الموقع، حاول لاحقاً'); }
+})();
+</script>
+</body>
+</html>

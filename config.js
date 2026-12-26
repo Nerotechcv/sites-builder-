@@ -1,0 +1,101 @@
+// ===== إعدادات منشئ المواقع =====
+// ضع هنا رابط Apps Script بعد النشر (Deploy > Web app). ما دام فارغاً يعمل الموقع بوضع التجربة.
+const API_URL = 'PUT_YOUR_APPS_SCRIPT_URL_HERE';
+
+// العنوان الذي تظهر عليه مواقع الزبائن (بدون / في النهاية)
+const SITE_DOMAIN = 'https://site.neronpower.com';
+
+// رقم واتساب للمبيعات
+const SALES_WHATSAPP = '9647780647277';
+
+const DEMO = !/^https:\/\/script\.google\.com\//.test(API_URL);
+
+function siteUrl(slug) {
+  if (DEMO) return new URL('site.html?s=' + encodeURIComponent(slug), location.href).href;
+  return SITE_DOMAIN + '/' + slug;
+}
+
+async function api(body) {
+  if (DEMO) return demoApi(body);
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+// ===== وضع التجربة (بدون Google Sheet) =====
+// كلمة سر الزبون التجريبية: DEMO — الوكيل: demo / demo — المدير: admin
+const _mem = {};
+function _get(k, d) { try { const v = localStorage.getItem('ns_' + k); return v ? JSON.parse(v) : d; } catch (e) { return _mem[k] ?? d; } }
+function _set(k, v) { _mem[k] = v; try { localStorage.setItem('ns_' + k, JSON.stringify(v)); } catch (e) {} }
+
+async function demoApi(p) {
+  await new Promise(r => setTimeout(r, 300));
+  const pw = _get('passwords', [{ password: 'DEMO', agent: 'demo', buyer: 'زبون تجريبي', created: new Date().toISOString(), slug: '', status: 'active' }]);
+  const sites = _get('sites', {});
+  const agents = _get('agents', [{ agent: 'demo', agentPass: 'demo', active: true }]);
+  const find = x => pw.find(r => r.password.toUpperCase() === String(x || '').trim().toUpperCase());
+  switch (p.action) {
+    case 'login': {
+      const r = find(p.password);
+      if (!r) return { ok: false, error: 'كلمة السر غير صحيحة' };
+      if (r.status === 'stopped') return { ok: false, error: 'كلمة السر موقوفة' };
+      return { ok: true, buyer: r.buyer, site: r.slug && sites[r.slug] ? { slug: r.slug, ...sites[r.slug] } : null };
+    }
+    case 'checkSlug': {
+      const s = String(p.slug || '');
+      const r = find(p.password);
+      return { ok: true, free: !sites[s] || (r && r.slug === s) };
+    }
+    case 'save': {
+      const r = find(p.password);
+      if (!r) return { ok: false, error: 'كلمة السر غير صالحة' };
+      if (r.slug && r.slug !== p.slug) return { ok: false, error: 'كلمة السر مربوطة بالرابط ' + r.slug };
+      if (sites[p.slug] && r.slug !== p.slug) return { ok: false, error: 'هذا الرابط محجوز، اختر اسماً آخر' };
+      sites[p.slug] = { type: p.type, template: p.template, data: p.data };
+      r.slug = p.slug; _set('sites', sites); _set('passwords', pw);
+      return { ok: true, slug: p.slug, data: p.data };
+    }
+    case 'get': {
+      const s = sites[p.slug];
+      return s ? { ok: true, ...s } : { ok: false, error: 'not found' };
+    }
+    case 'agentLogin': {
+      const a = agents.find(x => x.agent === p.agent && x.agentPass === p.pass);
+      if (!a) return { ok: false, error: 'بيانات الوكيل غير صحيحة' };
+      if (!a.active) return { ok: false, error: 'حسابك موقوف' };
+      return { ok: true, sales: pw.filter(r => r.agent === p.agent) };
+    }
+    case 'createPass': {
+      let agent = p.asAgent || 'admin';
+      if (p.adminPass !== 'admin') {
+        const a = agents.find(x => x.agent === p.agent && x.agentPass === p.pass && x.active);
+        if (!a) return { ok: false, error: 'غير مسموح' };
+        agent = a.agent;
+      }
+      const np = 'S-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      pw.push({ password: np, agent, buyer: p.buyer, created: new Date().toISOString(), slug: '', status: 'active' });
+      _set('passwords', pw);
+      return { ok: true, password: np };
+    }
+    case 'admin':
+      if (p.adminPass !== 'admin') return { ok: false, error: 'كلمة سر المدير غير صحيحة' };
+      return { ok: true, agents, passwords: pw };
+    case 'addAgent':
+      if (p.adminPass !== 'admin') return { ok: false, error: 'غير مسموح' };
+      if (agents.find(a => a.agent === p.agent)) return { ok: false, error: 'الوكيل موجود' };
+      agents.push({ agent: p.agent, agentPass: p.agentPass, active: true }); _set('agents', agents);
+      return { ok: true };
+    case 'toggleAgent': {
+      const a = agents.find(x => x.agent === p.agent); if (a) a.active = !a.active; _set('agents', agents);
+      return { ok: true };
+    }
+    case 'togglePass': {
+      const r = find(p.password); if (r) r.status = r.status === 'stopped' ? 'active' : 'stopped'; _set('passwords', pw);
+      return { ok: true };
+    }
+  }
+  return { ok: false, error: 'unknown' };
+}
