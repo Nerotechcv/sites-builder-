@@ -11,11 +11,12 @@
 <style>
 :root{--bg:#f3f5fa;--card:#fff;--line:#e2e7f0;--tx:#18213a;--mut:#6b7590;--a:#f0a020;--new:#dc2626;--prep:#f0a020;--done:#17a34a}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{font-size:clamp(16px,0.55vw + 12px,24px)}
 body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;min-height:100vh}
 button,input{font:inherit;color:inherit}
-.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--tx);color:#fff;white-space:nowrap}
+.btn{border:0;border-radius:.8rem;padding:.7rem 1.2rem;font-weight:700;cursor:pointer;background:var(--tx);color:#fff;white-space:nowrap}
 .btn-g{background:#eef2f8;color:var(--tx);border:1px solid var(--line)}
-.btn-sm{padding:7px 12px;font-size:.88rem;border-radius:10px}
+.btn-sm{padding:.5rem .9rem;font-size:.9rem;border-radius:.7rem}
 [hidden]{display:none!important}
 .login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center}
 .login h1{font-size:1.6rem;margin-bottom:6px}.login p{color:var(--mut);margin-bottom:18px}
@@ -23,30 +24,31 @@ button,input{font:inherit;color:inherit}
 .login input:focus{border-color:var(--a)}
 .err{color:var(--new);min-height:1.4em;font-weight:700;margin-bottom:8px}
 .top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 3%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.top h2{font-size:1.2rem;flex:1;display:flex;align-items:center;gap:10px}
+.top h2{font-size:1.4rem;flex:1;display:flex;align-items:center;gap:10px}
 .live{width:10px;height:10px;border-radius:50%;background:var(--done);box-shadow:0 0 0 0 rgba(23,163,74,.6);animation:pl 2s infinite}
 .live.off{background:#999;animation:none}
 @keyframes pl{70%{box-shadow:0 0 0 10px rgba(23,163,74,0)}}
 .tabs{display:flex;gap:8px;padding:14px 3% 0;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer}
-.tab i{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:#eef2f8;margin-right:6px;padding:0 6px;font-size:.85rem}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.6rem 1.4rem;font-weight:800;cursor:pointer;font-size:1.1rem}
+.tab i{font-style:normal;display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;border-radius:99px;background:#eef2f8;margin-right:.4rem;padding:0 .4rem;font-size:.95rem}
 .tab.on{background:var(--tx);color:#fff;border-color:var(--tx)}.tab.on i{background:rgba(255,255,255,.2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:14px 3% 40px}
-.oc{background:var(--card);border-radius:18px;border:1px solid var(--line);border-top:6px solid var(--new);padding:16px;display:flex;flex-direction:column;gap:10px;animation:in .4s ease}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:1rem;padding:1rem 3% 2.5rem}
+.oc{background:var(--card);border-radius:1.1rem;border:1px solid var(--line);border-top:.4rem solid var(--new);padding:1.1rem;display:flex;flex-direction:column;gap:.7rem;box-shadow:0 8px 24px -18px rgba(20,30,60,.35)}
+.oc.fresh{animation:in .5s ease}
 .oc.preparing{border-top-color:var(--prep)}.oc.done{border-top-color:var(--done);opacity:.75}
 @keyframes in{from{transform:scale(.96);opacity:0}}
 .oc.fresh{box-shadow:0 0 0 3px rgba(220,38,38,.35)}
 .oh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.tb{font-size:1.9rem;font-weight:800;line-height:1.1}.tb small{display:block;font-size:.85rem;color:var(--mut);font-weight:500}
-.no{text-align:left;color:var(--mut);font-size:.9rem}.no b{display:block;color:var(--tx);font-size:1.1rem}
+.tb{font-size:2.6rem;font-weight:800;line-height:1.05}.tb small{display:block;font-size:.9rem;color:var(--mut);font-weight:500}
+.no{text-align:left;color:var(--mut);font-size:.95rem}.no b{display:block;color:var(--tx);font-size:1.3rem}
 .it{list-style:none;border-top:1px dashed var(--line);padding-top:8px}
-.it li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:1.05rem}
-.it li b{background:#eef2f8;border-radius:8px;padding:0 8px;min-width:34px;text-align:center}
-.note{background:#fff7e6;border-radius:10px;padding:8px 10px;font-size:.95rem}
+.it li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.3rem 0;font-size:1.25rem;font-weight:500}
+.it li b{background:#eef2f8;border-radius:.5rem;padding:0 .6rem;min-width:2.6rem;text-align:center;font-size:1.2rem}
+.note{background:#fff7e6;border-radius:.7rem;padding:.6rem .8rem;font-size:1.1rem;font-weight:700}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.ft .tot{font-weight:800;font-size:1.1rem}
+.ft .tot{font-weight:800;font-size:1.25rem}
 .act{display:flex;gap:6px}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 10px;font-size:1.1rem}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:4rem 1rem;font-size:1.3rem}
 .qrw{padding:16px 3% 40px}
 .qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
 .qbar input{width:90px;padding:9px;border-radius:10px;border:1px solid var(--line);text-align:center;font-weight:800}
@@ -163,8 +165,8 @@ function draw(fresh = []) {
     <ul class="it">${(o.items || []).map(i => `<li><span>${esc(i.n)}</span><b>${esc(i.q)}×</b></li>`).join('')}</ul>
     ${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
     <div class="ft"><span class="tot">${o.total ? F(o.total) : ''}</span><span class="act">
-      ${o.status === 'new' ? `<button class="btn btn-sm" style="background:var(--prep)" data-s="preparing" data-id="${esc(o.id)}">قيد التحضير</button>` : ''}
-      ${o.status !== 'done' ? `<button class="btn btn-sm" style="background:var(--done)" data-s="done" data-id="${esc(o.id)}">جاهز ✓</button>` : `<button class="btn btn-g btn-sm" data-s="preparing" data-id="${esc(o.id)}">إرجاع</button>`}
+      ${o.status === 'new' ? `<button class="btn" style="background:var(--prep)" data-s="preparing" data-id="${esc(o.id)}">قيد التحضير</button>` : ''}
+      ${o.status !== 'done' ? `<button class="btn" style="background:var(--done)" data-s="done" data-id="${esc(o.id)}">جاهز ✓</button>` : `<button class="btn btn-g btn-sm" data-s="preparing" data-id="${esc(o.id)}">إرجاع</button>`}
     </span></div></div>`).join('') || `<div class="empty">${filter === 'new' ? 'لا توجد طلبات جديدة الآن. الصفحة تتحدث تلقائياً كل بضع ثوانٍ 👌' : 'لا يوجد شيء هنا'}</div>`;
   $$('[data-s]').forEach(b => b.onclick = async () => {
     const o = ORD.find(x => x.id === b.dataset.id); if (!o) return;
