@@ -33,7 +33,7 @@ function _set(k, v) { _mem[k] = v; try { localStorage.setItem('ns_' + k, JSON.st
 
 async function demoApi(p) {
   await new Promise(r => setTimeout(r, 300));
-  const pw = _get('passwords', [{ password: 'DEMO', agent: 'demo', buyer: 'زبون تجريبي', created: new Date().toISOString(), slug: '', status: 'active' }]);
+  const pw = _get('passwords', [{ password: 'DEMO', agent: 'demo', buyer: 'زبون تجريبي', created: new Date().toISOString(), slug: '', status: 'active', app: true }]);
   const sites = _get('sites', {});
   const agents = _get('agents', [{ agent: 'demo', agentPass: 'demo', active: true }]);
   const find = x => pw.find(r => r.password.toUpperCase() === String(x || '').trim().toUpperCase());
@@ -42,7 +42,7 @@ async function demoApi(p) {
       const r = find(p.password);
       if (!r) return { ok: false, error: 'كلمة السر غير صحيحة' };
       if (r.status === 'stopped') return { ok: false, error: 'كلمة السر موقوفة' };
-      return { ok: true, buyer: r.buyer, site: r.slug && sites[r.slug] ? { slug: r.slug, ...sites[r.slug] } : null };
+      return { ok: true, buyer: r.buyer, app: !!r.app, site: r.slug && sites[r.slug] ? { slug: r.slug, ...sites[r.slug] } : null };
     }
     case 'checkSlug': {
       const s = String(p.slug || '');
@@ -60,7 +60,8 @@ async function demoApi(p) {
     }
     case 'get': {
       const s = sites[p.slug];
-      return s ? { ok: true, ...s } : { ok: false, error: 'not found' };
+      const o = s && pw.find(r => r.slug === p.slug);
+      return s ? { ok: true, ...s, app: !!(o && o.app) } : { ok: false, error: 'not found' };
     }
     case 'agentLogin': {
       const a = agents.find(x => x.agent === p.agent && x.agentPass === p.pass);
@@ -90,6 +91,10 @@ async function demoApi(p) {
       return { ok: true };
     case 'toggleAgent': {
       const a = agents.find(x => x.agent === p.agent); if (a) a.active = !a.active; _set('agents', agents);
+      return { ok: true };
+    }
+    case 'toggleApp': {
+      const r = find(p.password); if (r) r.app = !r.app; _set('passwords', pw);
       return { ok: true };
     }
     case 'togglePass': {
