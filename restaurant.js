@@ -40,7 +40,8 @@ section{padding:80px 0}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem}
 .lgc{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
-.lgc img{width:72%;height:72%;object-fit:contain}
+.lgc img{width:100%;height:100%;object-fit:cover}
+.lgc.fit img{width:72%;height:72%;object-fit:contain}
 .links{display:flex;gap:28px;font-weight:500}.links a:hover{color:var(--a)}
 .mb{display:none;background:none;border:0;cursor:pointer}
 .feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
@@ -316,7 +317,7 @@ body.app{background:#f7f6f2;color:#16211c;--pn:#fff;--pt:#16211c}
 
     const nav = [['#about', 'من نحن'], ['#menu', 'المنيو'], booking && ['#book', 'الحجز'], gal.length && ['#gallery', 'الصور'], ['#contact', 'تواصل']].filter(Boolean);
     const header = `<nav class="nav"><div class="wrap">
-  <a class="logo" href="#home">${logo ? `<span class="lgc"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
+  <a class="logo" href="#home">${logo ? `<span class="lgc${d.logoFit === 'contain' ? ' fit' : ''}"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
   <div class="links" id="links">${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join('')}</div>
   ${booking ? `<a class="btn btn-a cta" href="#book">احجز طاولة</a>` : (delivery ? `<a class="btn btn-a cta" href="${waL('مرحباً، أريد أن أطلب')}"${tg}>اطلب الآن</a>` : '')}
   <button class="mb" aria-label="القائمة" onclick="document.getElementById('links').classList.toggle('on')"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>

@@ -51,7 +51,8 @@ h2.title{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;line-height:1.3;marg
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem}
 .lgc{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
-.lgc img{width:72%;height:72%;object-fit:contain}
+.lgc img{width:100%;height:100%;object-fit:cover}
+.lgc.fit img{width:72%;height:72%;object-fit:contain}
 .links{display:flex;gap:26px;font-weight:500}.links a{opacity:.85}.links a:hover{opacity:1;color:var(--a)}
 .menu-btn{display:none;background:none;border:0;color:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:38px}
@@ -256,7 +257,7 @@ body.bold{background:#fffaf4;color:#221a14}
 
     const header = `
 <nav class="nav"><div class="wrap">
-  <a class="logo" href="#home">${logo ? `<span class="lgc"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
+  <a class="logo" href="#home">${logo ? `<span class="lgc${d.logoFit === 'contain' ? ' fit' : ''}"><img src="${esc(logo)}" alt=""></span>` : ''}<span>${esc(name)}</span></a>
   <div class="links" id="links">${nav.map(n => `<a href="${n[0]}">${n[1]}</a>`).join('')}</div>
   ${t.id === 'bold' && waLink ? `<a class="btn btn-a" href="${waLink}"${tgt}>اطلب الآن</a>` : ''}
   <button class="menu-btn" aria-label="القائمة" onclick="document.getElementById('links').classList.toggle('on')">${ic('menu', 26)}</button>

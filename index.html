@@ -645,8 +645,10 @@ async function makeIcon(d) {
     let drawn = false;
     if (d.logo) {
       try {
-        const im = await loadImg(d.logo), m = 270, sc = Math.min(m / im.width, m / im.height);
-        const w = im.width * sc, h = im.height * sc; x.drawImage(im, 256 - w / 2, 256 - h / 2, w, h); drawn = true;
+        const im = await loadImg(d.logo);
+        if (d.logoFit === 'contain') { const m = 270, sc = Math.min(m / im.width, m / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, 256 - w / 2, 256 - h / 2, w, h); }
+        else { x.save(); x.beginPath(); x.arc(256, 256, 196, 0, Math.PI * 2); x.clip(); const sc = Math.max(392 / im.width, 392 / im.height), w = im.width * sc, h = im.height * sc; x.drawImage(im, 256 - w / 2, 256 - h / 2, w, h); x.restore(); }
+        drawn = true;
       } catch (e) {}
     }
     if (!drawn) {
@@ -670,7 +672,7 @@ $('#pubBtn').onclick = async () => {
   } else d.services = (d.services || []).filter(s => (s.title || '').trim() || (s.desc || '').trim());
   const b = $('#pubBtn'), txt = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span> جارِ النشر…';
   try {
-    const ik = [d.logo, d.color, d.name, ST.template].join('|');
+    const ik = [d.logo, d.color, d.name, ST.template, d.logoFit].join('|');
     if (d._ik !== ik || !d.appIcon) { const ico = await makeIcon(d); if (ico) { d.appIcon = ico; d._ik = ik; } }
     const r = await api({ action: 'save', password: ST.password, slug: ST.slug, type: ST.type, template: ST.template, data: d });
     if (!r.ok) { fail(r.error || 'حدث خطأ'); return; }
