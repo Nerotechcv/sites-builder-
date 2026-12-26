@@ -48,6 +48,8 @@ button,input{font:inherit;color:inherit}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .ft .tot{font-weight:800;font-size:1.25rem}
 .act{display:flex;gap:6px}
+.del{background:none;border:0;color:var(--mut);font-size:.9rem;cursor:pointer;padding:.2rem;align-self:flex-start;font-weight:700}
+.del:hover{color:var(--new)}.del.sure{color:#fff;background:var(--new);border-radius:.6rem;padding:.45rem .8rem}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:4rem 1rem;font-size:1.3rem}
 .qrw{padding:16px 3% 40px}
 .qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
@@ -167,7 +169,14 @@ function draw(fresh = []) {
     <div class="ft"><span class="tot">${o.total ? F(o.total) : ''}</span><span class="act">
       ${o.status === 'new' ? `<button class="btn" style="background:var(--prep)" data-s="preparing" data-id="${esc(o.id)}">قيد التحضير</button>` : ''}
       ${o.status !== 'done' ? `<button class="btn" style="background:var(--done)" data-s="done" data-id="${esc(o.id)}">جاهز ✓</button>` : `<button class="btn btn-g btn-sm" data-s="preparing" data-id="${esc(o.id)}">إرجاع</button>`}
-    </span></div></div>`).join('') || `<div class="empty">${filter === 'new' ? 'لا توجد طلبات جديدة الآن. الصفحة تتحدث تلقائياً كل بضع ثوانٍ 👌' : 'لا يوجد شيء هنا'}</div>`;
+    </span></div>
+    <button class="del" data-del="${esc(o.id)}" type="button">🗑 إلغاء الطلب</button></div>`).join('') || `<div class="empty">${filter === 'new' ? 'لا توجد طلبات جديدة الآن. الصفحة تتحدث تلقائياً كل بضع ثوانٍ 👌' : 'لا يوجد شيء هنا'}</div>`;
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'اضغط مرة ثانية لتأكيد الإلغاء'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '🗑 إلغاء الطلب'; } }, 3500); return; }
+    const o = ORD.find(x => x.id === b.dataset.del); if (!o) return;
+    o.status = 'cancelled'; draw();
+    try { await api({ action: 'orderStatus', password: PW, id: o.id, status: 'cancelled' }); } catch (e) {}
+  });
   $$('[data-s]').forEach(b => b.onclick = async () => {
     const o = ORD.find(x => x.id === b.dataset.id); if (!o) return;
     o.status = b.dataset.s; draw();
