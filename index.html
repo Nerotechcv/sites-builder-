@@ -342,6 +342,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
         <button class="btn btn-g" id="editBtn">تعديل الموقع</button>
       </div>
       <p class="hint" id="appInfo" style="margin-top:18px"></p>
+      <p class="hint" id="dineInfo" style="margin-top:8px"></p>
       <p class="hint" style="margin-top:10px">تريد ربط الموقع بدومين خاص (مثل yourname.com)؟ <a id="domLink" target="_blank" style="color:var(--a);font-weight:700">تواصل معنا</a></p>
     </div>
   </section>
@@ -397,7 +398,7 @@ async function login() {
   try {
     const r = await api({ action: 'login', password: pw });
     if (!r.ok) { $('#pwErr').textContent = r.error || 'خطأ'; return; }
-    ST.password = pw; ST.app = !!r.app;
+    ST.password = pw; ST.app = !!r.app; ST.dine = !!r.dine;
     if (r.site) {
       ST.type = r.site.type || 'company'; ST.template = r.site.template || 'luxe';
       ST.data = Object.assign({ services: [], gallery: [] }, r.site.data || {});
@@ -591,7 +592,7 @@ $('#slug').oninput = e => {
 // ---------- المعاينة ----------
 let DEV = window.matchMedia('(min-width: 900px)').matches ? 'pc' : 'mob';
 const PV_JS = '<script>document.addEventListener("click",function(e){var a=e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var h=a.getAttribute("href"),t=h.length>1&&document.querySelector(h);if(t)t.scrollIntoView({behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"});var l=document.getElementById("links");if(l)l.classList.remove("on")},true)<\/script></body>';
-const pvDoc = () => T.buildDoc(ST.data, ST.template, { preview: true }).replace('</head>', '<style>.rv,.reveal{opacity:1!important;transform:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>').replace('</body>', PV_JS);
+const pvDoc = () => T.buildDoc(ST.data, ST.template, { preview: true, dine: !!ST.dine }).replace('</head>', '<style>.rv,.reveal{opacity:1!important;transform:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>').replace('</body>', PV_JS);
 function setDev(d) {
   DEV = d;
   $('.pv-stage').classList.toggle('mob', d === 'mob');
@@ -684,6 +685,7 @@ $('#pubBtn').onclick = async () => {
     $('#shareBtn').href = 'https://wa.me/?text=' + encodeURIComponent('تفضلوا بزيارة موقعنا: ' + u);
     $('#pubBtn').textContent = 'حفظ التعديلات';
     $('#appInfo').innerHTML = ST.app ? '📱 ميزة <b>التطبيق</b> مفعّلة: زوار موقعك يقدرون يثبّتونه على جوالاتهم كتطبيق بلوغوك.' : 'تريد أن يصير موقعك <b>تطبيقاً</b> بأيقونة على جوالات زبائنك؟ <a target="_blank" style="color:var(--a);font-weight:700" href="https://wa.me/' + SALES_WHATSAPP + '?text=' + encodeURIComponent('مرحباً، أريد تفعيل ميزة التطبيق لموقعي ' + ST.slug) + '">اطلب تفعيلها</a>';
+    $('#dineInfo').innerHTML = ST.dine && ST.type === 'restaurant' ? '🍽️ ميزة <b>الطلب من الطاولة</b> مفعّلة. افتح <a target="_blank" style="color:var(--a);font-weight:700" href="orders.html">شاشة الطلبات</a> على جوال أو تابلت الكاشير، ومنها تطبع رموز QR للطاولات.' : '';
     go(4);
   } catch (e) { er.textContent = 'تعذر الاتصال، تأكد من الإنترنت وحاول مرة أخرى'; }
   finally { b.disabled = false; if (b.querySelector('.spin')) b.textContent = txt; }

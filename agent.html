@@ -93,7 +93,7 @@ a{color:var(--a)}
     <div class="box">
       <h2 id="salesH">مبيعاتي</h2>
       <input id="flt" placeholder="بحث بالاسم أو كلمة السر أو الرابط" style="margin-bottom:12px">
-      <div class="tw"><table><thead><tr><th>الزبون</th><th>كلمة السر</th><th id="agCol" hidden>الوكيل</th><th>التاريخ</th><th>الموقع</th><th>التطبيق</th><th>الحالة</th><th id="actCol" hidden></th></tr></thead><tbody id="sT"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>الزبون</th><th>كلمة السر</th><th id="agCol" hidden>الوكيل</th><th>التاريخ</th><th>الموقع</th><th>التطبيق</th><th>طلب الطاولات</th><th>الحالة</th><th id="actCol" hidden></th></tr></thead><tbody id="sT"></tbody></table></div>
     </div>
   </section>
 </main>
@@ -158,10 +158,12 @@ function renderSales() {
     return `<tr><td>${esc(s.buyer)}</td><td><code>${esc(s.password)}</code></td>${admin ? `<td>${esc(s.agent)}</td>` : ''}<td>${d}</td>
     <td>${s.slug ? `<a href="${esc(siteUrl(s.slug))}" target="_blank">${esc(s.slug)}</a>` : '<span style="color:var(--mut)">لم يُنشأ بعد</span>'}</td>
     <td>${admin ? `<button class="btn btn-sm ${s.app ? '' : 'btn-g'}" data-ta2="${esc(s.password)}">${s.app ? '📱 مفعّل' : 'تفعيل'}</button>` : `<span class="pill ${s.app ? 'on-p' : 'off-p'}">${s.app ? 'مفعّل' : 'غير مفعّل'}</span>`}</td>
+    <td>${admin ? `<button class="btn btn-sm ${s.dine ? '' : 'btn-g'}" data-td="${esc(s.password)}">${s.dine ? '🍽️ مفعّل' : 'تفعيل'}</button>` : `<span class="pill ${s.dine ? 'on-p' : 'off-p'}">${s.dine ? 'مفعّل' : 'غير مفعّل'}</span>`}</td>
     <td><span class="pill ${on ? 'on-p' : 'off-p'}">${on ? 'فعّال' : 'موقوف'}</span></td>
     ${admin ? `<td><button class="btn btn-g btn-sm" data-tp="${esc(s.password)}">${on ? 'إيقاف' : 'تفعيل'}</button></td>` : ''}</tr>`;
   }).join('') || `<tr><td colspan="7" style="color:var(--mut)">لا توجد مبيعات بعد</td></tr>`;
   $$('[data-tp]').forEach(b => b.onclick = async () => { await api({ action: 'togglePass', ...AUTH, password: b.dataset.tp }); load(); });
+  $$('[data-td]').forEach(b => b.onclick = async () => { b.disabled = true; await api({ action: 'toggleDine', ...AUTH, password: b.dataset.td }); load(); });
   $$('[data-ta2]').forEach(b => b.onclick = async () => { b.disabled = true; await api({ action: 'toggleApp', ...AUTH, password: b.dataset.ta2 }); load(); });
 }
 $('#flt').oninput = renderSales;

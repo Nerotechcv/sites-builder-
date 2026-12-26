@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة الطلبات | Neron Sites</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--line:#e2e7f0;--tx:#18213a;--mut:#6b7590;--a:#f0a020;--new:#dc2626;--prep:#f0a020;--done:#17a34a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;min-height:100vh}
+button,input{font:inherit;color:inherit}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--tx);color:#fff;white-space:nowrap}
+.btn-g{background:#eef2f8;color:var(--tx);border:1px solid var(--line)}
+.btn-sm{padding:7px 12px;font-size:.88rem;border-radius:10px}
+[hidden]{display:none!important}
+.login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center}
+.login h1{font-size:1.6rem;margin-bottom:6px}.login p{color:var(--mut);margin-bottom:18px}
+.login input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#f8fafc;text-align:center;font-size:1.15rem;font-weight:700;letter-spacing:2px;direction:ltr;outline:none;margin-bottom:12px}
+.login input:focus{border-color:var(--a)}
+.err{color:var(--new);min-height:1.4em;font-weight:700;margin-bottom:8px}
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:10px 3%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h2{font-size:1.2rem;flex:1;display:flex;align-items:center;gap:10px}
+.live{width:10px;height:10px;border-radius:50%;background:var(--done);box-shadow:0 0 0 0 rgba(23,163,74,.6);animation:pl 2s infinite}
+.live.off{background:#999;animation:none}
+@keyframes pl{70%{box-shadow:0 0 0 10px rgba(23,163,74,0)}}
+.tabs{display:flex;gap:8px;padding:14px 3% 0;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer}
+.tab i{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:#eef2f8;margin-right:6px;padding:0 6px;font-size:.85rem}
+.tab.on{background:var(--tx);color:#fff;border-color:var(--tx)}.tab.on i{background:rgba(255,255,255,.2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:14px 3% 40px}
+.oc{background:var(--card);border-radius:18px;border:1px solid var(--line);border-top:6px solid var(--new);padding:16px;display:flex;flex-direction:column;gap:10px;animation:in .4s ease}
+.oc.preparing{border-top-color:var(--prep)}.oc.done{border-top-color:var(--done);opacity:.75}
+@keyframes in{from{transform:scale(.96);opacity:0}}
+.oc.fresh{box-shadow:0 0 0 3px rgba(220,38,38,.35)}
+.oh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tb{font-size:1.9rem;font-weight:800;line-height:1.1}.tb small{display:block;font-size:.85rem;color:var(--mut);font-weight:500}
+.no{text-align:left;color:var(--mut);font-size:.9rem}.no b{display:block;color:var(--tx);font-size:1.1rem}
+.it{list-style:none;border-top:1px dashed var(--line);padding-top:8px}
+.it li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:1.05rem}
+.it li b{background:#eef2f8;border-radius:8px;padding:0 8px;min-width:34px;text-align:center}
+.note{background:#fff7e6;border-radius:10px;padding:8px 10px;font-size:.95rem}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.ft .tot{font-weight:800;font-size:1.1rem}
+.act{display:flex;gap:6px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 10px;font-size:1.1rem}
+.qrw{padding:16px 3% 40px}
+.qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.qbar input{width:90px;padding:9px;border-radius:10px;border:1px solid var(--line);text-align:center;font-weight:800}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.qc{background:#fff;border:2px solid var(--tx);border-radius:18px;padding:16px;text-align:center;break-inside:avoid}
+.qc h4{font-size:1.05rem}.qc .t{font-size:1.6rem;font-weight:800;margin:4px 0 10px}
+.qc .q{display:grid;place-items:center;margin-bottom:8px}.qc .q svg{width:170px;height:170px}
+.qc p{font-size:.9rem;color:var(--mut)}
+.sound{display:flex;align-items:center;gap:6px}
+@media print{.top,.tabs,.qbar,#ordersV{display:none!important}body{background:#fff}.qrw{padding:0}.qgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<section class="login" id="loginV">
+  <h1>شاشة الطلبات</h1>
+  <p>ادخل بكلمة سر موقع المطعم</p>
+  <input id="pw" placeholder="S-XXXXXX" autocomplete="off">
+  <div class="err" id="lErr"></div>
+  <button class="btn" style="width:100%" id="lBtn">دخول</button>
+  <p style="margin-top:14px;font-size:.85rem" id="demoN" hidden>وضع التجربة: كلمة السر DEMO</p>
+</section>
+
+<div id="appV" hidden>
+  <header class="top">
+    <h2><span class="live" id="live"></span><span id="rname"></span></h2>
+    <label class="sound btn btn-g btn-sm"><input type="checkbox" id="snd" checked> صوت التنبيه</label>
+    <button class="btn btn-g btn-sm" id="qrB">رموز QR للطاولات</button>
+    <button class="btn btn-g btn-sm" id="outB">خروج</button>
+  </header>
+  <div id="ordersV">
+    <div class="tabs">
+      <button class="tab on" data-f="new">جديدة <i id="cNew">0</i></button>
+      <button class="tab" data-f="preparing">قيد التحضير <i id="cPrep">0</i></button>
+      <button class="tab" data-f="done">جاهزة <i id="cDone">0</i></button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="qrw" id="qrV" hidden>
+    <div class="qbar">
+      <b>عدد الطاولات</b><input type="number" id="qn" min="1" max="100" value="10">
+      <button class="btn btn-sm" id="qGen">إنشاء</button>
+      <button class="btn btn-g btn-sm" onclick="print()">طباعة</button>
+      <button class="btn btn-g btn-sm" id="qBack">رجوع إلى الطلبات</button>
+      <span style="color:var(--mut);font-size:.9rem">اطبعها وضع كل كود على طاولته. الزبون يمسحه فيُفتح المنيو ورقم طاولته مكتوب تلقائياً.</span>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const F = n => Number(n || 0).toLocaleString('en') + ' د.ع';
+let PW = '', SLUG = '', NAME = '', ORD = [], seen = null, filter = 'new', timer = null, actx = null, wl = null;
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return ''; } };
+if (DEMO) $('#demoN').hidden = false;
+
+function beep() {
+  if (!$('#snd').checked) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, .5].forEach((t, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = i === 1 ? 1175 : 880; o.type = 'sine';
+      g.gain.setValueAtTime(.0001, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(.5, actx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + .22);
+      o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .25);
+    });
+  } catch (e) {}
+}
+async function keepAwake() { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && PW) { keepAwake(); poll(); } });
+
+async function login(pw, silent) {
+  $('#lErr').textContent = '';
+  try {
+    const r = await api({ action: 'orders', password: pw });
+    if (!r.ok) { if (!silent) $('#lErr').textContent = r.error || 'خطأ'; else ls('ns_kpw', null); return; }
+    PW = pw; SLUG = r.slug; NAME = r.name; ls('ns_kpw', pw);
+    $('#rname').textContent = NAME; document.title = 'الطلبات · ' + NAME;
+    $('#loginV').hidden = true; $('#appV').hidden = false;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+    keepAwake(); take(r); clearInterval(timer); timer = setInterval(poll, 12000);
+  } catch (e) { if (!silent) $('#lErr').textContent = 'تعذر الاتصال'; }
+}
+$('#lBtn').onclick = () => login($('#pw').value.trim());
+$('#pw').addEventListener('keydown', e => e.key === 'Enter' && login($('#pw').value.trim()));
+$('#outB').onclick = () => { ls('ns_kpw', null); location.reload(); };
+if (ls('ns_kpw')) login(ls('ns_kpw'), true);
+
+async function poll() {
+  try { const r = await api({ action: 'orders', password: PW }); if (r.ok) { take(r); $('#live').classList.remove('off'); } else $('#live').classList.add('off'); }
+  catch (e) { $('#live').classList.add('off'); }
+}
+function take(r) {
+  ORD = (r.orders || []).sort((a, b) => b.created - a.created);
+  const ids = ORD.map(o => o.id);
+  const fresh = seen ? ORD.filter(o => o.status === 'new' && !seen.has(o.id)) : [];
+  if (fresh.length) { beep(); flash(fresh.length); }
+  seen = new Set(ids);
+  draw(fresh.map(o => o.id));
+}
+let ft = null;
+function flash(n) { clearInterval(ft); let on = 0, k = 0; ft = setInterval(() => { document.title = (on = !on) ? '🔔 (' + n + ') طلب جديد' : 'الطلبات · ' + NAME; if (++k > 10) { clearInterval(ft); document.title = 'الطلبات · ' + NAME; } }, 700); }
+function ago(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'الآن' : m < 60 ? 'منذ ' + m + ' د' : 'منذ ' + Math.floor(m / 60) + ' س'; }
+function draw(fresh = []) {
+  const c = s => ORD.filter(o => o.status === s).length;
+  $('#cNew').textContent = c('new'); $('#cPrep').textContent = c('preparing'); $('#cDone').textContent = c('done');
+  const L = ORD.filter(o => o.status === filter);
+  $('#grid').innerHTML = L.map(o => `<div class="oc ${o.status} ${fresh.includes(o.id) ? 'fresh' : ''}">
+    <div class="oh"><div class="tb"><small>طاولة</small>${esc(o.table)}</div><div class="no"><b>#${esc(o.no)}</b>${ago(o.created)}</div></div>
+    <ul class="it">${(o.items || []).map(i => `<li><span>${esc(i.n)}</span><b>${esc(i.q)}×</b></li>`).join('')}</ul>
+    ${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
+    <div class="ft"><span class="tot">${o.total ? F(o.total) : ''}</span><span class="act">
+      ${o.status === 'new' ? `<button class="btn btn-sm" style="background:var(--prep)" data-s="preparing" data-id="${esc(o.id)}">قيد التحضير</button>` : ''}
+      ${o.status !== 'done' ? `<button class="btn btn-sm" style="background:var(--done)" data-s="done" data-id="${esc(o.id)}">جاهز ✓</button>` : `<button class="btn btn-g btn-sm" data-s="preparing" data-id="${esc(o.id)}">إرجاع</button>`}
+    </span></div></div>`).join('') || `<div class="empty">${filter === 'new' ? 'لا توجد طلبات جديدة الآن. الصفحة تتحدث تلقائياً كل بضع ثوانٍ 👌' : 'لا يوجد شيء هنا'}</div>`;
+  $$('[data-s]').forEach(b => b.onclick = async () => {
+    const o = ORD.find(x => x.id === b.dataset.id); if (!o) return;
+    o.status = b.dataset.s; draw();
+    try { await api({ action: 'orderStatus', password: PW, id: o.id, status: o.status }); } catch (e) {}
+  });
+}
+setInterval(() => PW && draw(), 30000);
+$$('.tab').forEach(t => t.onclick = () => { filter = t.dataset.f; $$('.tab').forEach(x => x.classList.toggle('on', x === t)); draw(); });
+
+// ---------- QR ----------
+$('#qrB').onclick = () => { $('#ordersV').hidden = true; $('#qrV').hidden = false; if (!$('#qgrid').children.length) genQR(); };
+$('#qBack').onclick = () => { $('#qrV').hidden = true; $('#ordersV').hidden = false; };
+$('#qGen').onclick = genQR;
+function genQR() {
+  const n = Math.max(1, Math.min(100, parseInt($('#qn').value, 10) || 10)), base = siteUrl(SLUG), g = $('#qgrid');
+  g.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const u = base + (base.includes('?') ? '&' : '?') + 't=' + i;
+    const d = document.createElement('div'); d.className = 'qc';
+    d.innerHTML = `<h4>${esc(NAME)}</h4><div class="t">طاولة ${i}</div><div class="q"></div><p>امسح الكود واطلب من طاولتك</p>`;
+    g.appendChild(d);
+    try { const q = qrcode(0, 'M'); q.addData(u); q.make(); d.querySelector('.q').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { d.querySelector('.q').textContent = u; }
+  }
+}
+}
+</script>
+</body>
+</html>

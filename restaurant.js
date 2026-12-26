@@ -385,19 +385,25 @@ body.app{background:#f7f6f2;color:#16211c;--pn:#fff;--pt:#16211c}
   <a class="mid" href="#menu" ${delivery ? 'onclick="event.preventDefault();cOpen()"' : ''}><span>${ic('bag', 26)}</span>طلبي</a>
   <a href="${booking ? '#book' : '#contact'}">${ic('cal', 22)}الحجز</a><a href="#contact">${ic('phone', 22)}تواصل</a></nav>` : '';
 
-    const cart = delivery ? `<button class="cartb" id="cartb" type="button" onclick="cOpen()">${ic('bag', 20)} طلبي <i id="cn">0</i></button>
+    const dine = !!(opts && opts.dine);
+    const cart = (delivery || dine) ? `<button class="cartb" id="cartb" type="button" onclick="cOpen()">${ic('bag', 20)} طلبي <i id="cn">0</i></button>
 <div class="cdr" id="cdr"><div class="cbg" onclick="cClose()"></div><div class="cp">
   <div class="ch"><b>طلبي</b><button type="button" onclick="cClose()" aria-label="إغلاق">✕</button></div>
+  <div id="cok" style="display:none;text-align:center;padding:30px 6px"><div style="width:76px;height:76px;border-radius:50%;background:#17a34a;color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:2.2rem">✓</div><b style="font-size:1.3rem;display:block;margin-bottom:8px">تم إرسال طلبك</b><p id="cokt" style="opacity:.8;line-height:1.8"></p><button class="btn btn-a" type="button" style="margin-top:18px;justify-content:center;border:0" onclick="cClose()">تمام</button></div>
+  <div id="cbody">
   <div id="cl"></div>
   <div class="ctot" id="ctw">المجموع <b id="ct"></b></div>
   <form id="cf" onsubmit="return cSend(event)">
-    <div class="seg"><label><input type="radio" name="ty" value="توصيل" checked onchange="cTy()"> توصيل</label><label><input type="radio" name="ty" value="استلام من المطعم" onchange="cTy()"> استلام</label></div>
-    <label>الاسم<input id="cnm" required autocomplete="name"></label>
-    <label>رقم الهاتف<input id="cph" type="tel" required autocomplete="tel" style="direction:ltr;text-align:right"></label>
-    <label id="cadw">العنوان<textarea id="cad" rows="2" required placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
+    <div class="seg"${delivery && dine ? '' : ' style="display:none"'}>${delivery ? `<label><input type="radio" name="ty" value="توصيل" checked onchange="cTy()"> توصيل</label>` : ''}${dine ? `<label><input type="radio" name="ty" value="داخل المطعم" ${delivery ? '' : 'checked'} onchange="cTy()"> داخل المطعم</label>` : ''}</div>
+    <label id="ctbw">رقم الطاولة<input id="ctb" inputmode="numeric" maxlength="6" placeholder="مثال: 5" style="font-size:1.2rem;font-weight:800;text-align:center"></label>
+    <label id="cnmw">الاسم<input id="cnm" autocomplete="name"></label>
+    <label id="cphw">رقم الهاتف<input id="cph" type="tel" autocomplete="tel" style="direction:ltr;text-align:right"></label>
+    <label id="cadw">العنوان<textarea id="cad" rows="2" placeholder="المنطقة، الشارع، أقرب نقطة دالة"></textarea></label>
     <label>ملاحظات (اختياري)<input id="cno" placeholder="مثال: بدون بصل"></label>
-    <button class="btn send" type="submit">${ic('wa', 20)} إرسال الطلب عبر واتساب</button>
+    <div id="cerr" style="color:#dc2626;font-weight:700;font-size:.9rem"></div>
+    <button class="btn send" id="csb" type="submit"></button>
   </form>
+  </div>
 </div></div>` : '';
     const script = `<div class="lb" id="lb" onclick="this.classList.remove('on')"><img id="lbi" alt=""></div>
 <script>{
@@ -411,11 +417,30 @@ function cDraw(){const ks=Object.keys(C).filter(k=>C[k]>0);let n=0,t=0;ks.forEac
  $('cl').querySelectorAll('.cr b').forEach((b,i)=>b.textContent=IT[ks[i]].n);
  $('ct').textContent=t?F(t):'';$('ctw').style.display=t?'':'none';$('cf').style.display=n?'':'none'}
 window.cAdd=(k,d)=>{C[k]=Math.max(0,(C[k]||0)+(d||1));cDraw();if(!d){const b=$('cartb');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}};
-window.cOpen=()=>{$('cnm').value=$('cnm').value||ls('ns_nm');$('cph').value=$('cph').value||ls('ns_ph');$('cad').value=$('cad').value||ls('ns_ad');cDraw();$('cdr').classList.add('on')};
+const DINE=${dine},API=${JSON.stringify((opts && opts.api) || '')},SLUG=${JSON.stringify((opts && opts.slug) || '')},TBL=(new URLSearchParams(location.search).get('t')||'').replace(/[^0-9a-zA-Z-]/g,'').slice(0,6);
+const WAI='${ic('wa', 20).replace(/'/g, "\\'")}';
+window.cOpen=()=>{$('cnm').value=$('cnm').value||ls('ns_nm');$('cph').value=$('cph').value||ls('ns_ph');$('cad').value=$('cad').value||ls('ns_ad');$('cok').style.display='none';$('cbody').style.display='';cDraw();cTy();$('cdr').classList.add('on')};
 window.cClose=()=>$('cdr').classList.remove('on');
-window.cTy=()=>{const d=document.querySelector('[name=ty]:checked').value==='توصيل';$('cadw').style.display=d?'':'none';$('cad').required=d};
+const tyv=()=>{const r=document.querySelector('[name=ty]:checked');return r?r.value:''};
+window.cTy=()=>{const t=tyv(),din=t==='داخل المطعم',del=t==='توصيل';
+ $('ctbw').style.display=din?'':'none';$('ctb').required=din;
+ ['cnm','cph'].forEach(i=>{$(i+'w').style.display=din?'none':'';$(i).required=!din});
+ $('cadw').style.display=del?'':'none';$('cad').required=del;
+ $('csb').innerHTML=din?'✓ تأكيد الطلب':WAI+' إرسال الطلب عبر واتساب';$('csb').style.background=din?'var(--a)':'';$('csb').style.color=din?'var(--on)':'';$('cerr').textContent=''};
+if(DINE&&TBL){const r=document.querySelector('[name=ty][value="داخل المطعم"]');if(r){r.checked=true;const tb=$('ctb');tb.value=TBL;tb.readOnly=true}}
 window.cSend=e=>{e.preventDefault();const ks=Object.keys(C).filter(k=>C[k]>0);if(!ks.length)return false;let t=0;
- const ty=document.querySelector('[name=ty]:checked').value;
+ const ty=tyv();
+ if(ty==='داخل المطعم'){
+  const items=ks.map(k=>{t+=C[k]*IT[k].p;return {n:IT[k].n,q:C[k],p:IT[k].p}});
+  if(!API){$('cerr').textContent='هذه معاينة فقط، الطلب يعمل في الموقع المنشور';return false}
+  const b=$('csb');b.disabled=true;b.textContent='جارِ الإرسال…';
+  const body={action:'order',slug:SLUG,table:$('ctb').value.trim(),items,total:t,note:$('cno').value.trim()};
+  (async()=>{try{const r=API==='demo'?await window.parent.api(body):await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})).json();
+   if(!r.ok)throw new Error(r.error||'');
+   Object.keys(C).forEach(k=>delete C[k]);cDraw();$('cno').value='';
+   $('cokt').textContent='رقم طلبك #'+r.no+' · طاولة '+body.table+'. سيصلك طلبك قريباً.';$('cbody').style.display='none';$('cok').style.display='';
+  }catch(x){$('cerr').textContent=x.message||'تعذر إرسال الطلب، حاول مرة أخرى'}finally{b.disabled=false;cTy()}})();
+  return false}
  const lines=ks.map((k,i)=>{const s=C[k]*IT[k].p;t+=s;return (i+1)+') '+IT[k].n+' × '+C[k]+(s?' = '+F(s):'')});
  let m='طلب جديد من الموقع\\n\\n'+lines.join('\\n')+(t?'\\n\\nالمجموع: '+F(t):'')+'\\n\\nنوع الطلب: '+ty+'\\nالاسم: '+$('cnm').value+'\\nالهاتف: '+$('cph').value;
  if(ty==='توصيل')m+='\\nالعنوان: '+$('cad').value;if($('cno').value)m+='\\nملاحظات: '+$('cno').value;

@@ -105,7 +105,7 @@ addEventListener('appinstalled',()=>bar.classList.remove('on'));
   try {
     const r = await api({ action: 'get', slug });
     if (!r.ok) return fail(r.error === 'stopped' ? 'هذا الموقع متوقف مؤقتاً' : 'الموقع غير موجود');
-    let html = SiteTemplates.buildDoc(r.data, r.template);
+    let html = SiteTemplates.buildDoc(r.data, r.template, { dine: !!r.dine, api: DEMO ? 'demo' : API_URL, slug });
     if (r.app) {
       const a = appParts(r.data || {}, r.template, slug);
       html = html.replace('</head>', a.head + '</head>').replace('</body>', a.ui + '</body>');
