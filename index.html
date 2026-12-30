@@ -172,6 +172,7 @@ textarea{min-height:100px;resize:vertical}
 .star.on{color:var(--a);border-color:var(--a)}
 [data-for]{display:none}body.t-company [data-for=company],body.t-restaurant [data-for=restaurant]{display:block}
 span[data-for]{display:none!important}body.t-company span[data-for=company],body.t-restaurant span[data-for=restaurant]{display:inline!important}
+[hidden]{display:none!important}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ok);color:#fff;padding:10px 20px;border-radius:12px;font-weight:700;transition:.3s;z-index:90}
 .toast.on{transform:translateX(-50%)}
 </style>
@@ -179,7 +180,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
 <body>
 <header class="top">
   <div class="brand">Neron<span>Sites</span></div>
-  <div style="display:flex;align-items:center;gap:14px"><button class="btn btn-g btn-sm" id="instB" type="button" hidden>ثبّت التطبيق</button><div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div style="display:flex;align-items:center;gap:14px"><div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i></div></div>
 </header>
 
 <main>
@@ -361,6 +362,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
 <script src="config.js"></script>
 <script src="templates.js"></script>
 <script src="restaurant.js"></script>
+<script src="pwa.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const T = window.SiteTemplates;
@@ -693,12 +695,15 @@ $('#pubBtn').onclick = async () => {
 $('#copyBtn').onclick = () => { const i = $('#finalLink'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } toast('تم نسخ الرابط'); };
 $('#editBtn').onclick = () => go(3);
 go(0);
-{ let ev = null;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  const mob = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px)').matches;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (mob) $('#instB').hidden = false; });
-  $('#instB').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $('#instB').hidden = true; };
-  addEventListener('appinstalled', () => $('#instB').hidden = true);
+{ // شريط تثبيت التطبيق أسفل الشاشة (للجوال والتابلت فقط)
+  try {
+    const a = appParts({ name: 'Neron Sites', appIcon: 'icon-192.png', color: '#f0a020', sub: 'افتح منشئ المواقع بضغطة من شاشتك' }, 'luxe', 'builder');
+    const st = a.head.match(/<style>[\s\S]*?<\/style>/); if (st) document.head.insertAdjacentHTML('beforeend', st[0] + '<style>#nsi{bottom:20px}</style>');
+    const box = document.createElement('div'); box.innerHTML = a.ui;
+    const sc = box.querySelector('script'), code = sc ? sc.textContent : ''; if (sc) sc.remove();
+    document.body.append(...box.childNodes);
+    const s2 = document.createElement('script'); s2.textContent = code; document.body.appendChild(s2);
+  } catch (e) {}
 }
 </script>
 </body>
