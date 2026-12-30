@@ -228,6 +228,8 @@ body.bold{background:#fffaf4;color:#221a14}
   function buildDoc(d, tplId, opts = {}) {
     const RT = window.RestaurantTemplates;
     if (RT && RT.TPL[tplId]) return RT.build(d || {}, tplId, opts);
+    const CT = window.CompanyTemplates;
+    if (CT && (CT.TPL[tplId] || CT.ALIAS[tplId])) return CT.build(d || {}, tplId, opts);
     d = d || {};
     const t = TPL[tplId] || luxe;
     const a = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : t.accent;
@@ -353,6 +355,6 @@ ${logo ? `<link rel="icon" href="${esc(logo)}">` : ''}
     facebook: 'neronpower', instagram: 'neronpower'
   };
 
-  Object.values(TPL).forEach(t => t.type = 'company');
+  Object.values(TPL).forEach(t => t.type = 'company_old');
   window.SiteTemplates = { TPL, buildDoc, SAMPLE, waNum, h: { esc, nl, url, social, waNum, ic, P, BASE } };
 })();

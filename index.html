@@ -239,7 +239,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
 
     <div class="box">
       <h3>الواجهة <small>الصورة الكبيرة والعنوان</small></h3>
-      <div data-for="restaurant"><label>الجملة الصغيرة مع العنوان</label><input type="text" data-k="tagline" maxlength="50" placeholder="مطبخ عصري · أجواء راقية"></div>
+      <div><label>الجملة الصغيرة مع العنوان</label><input type="text" data-k="tagline" maxlength="50" placeholder="مثال: حوّل مساحتك إلى فخامة خالدة"></div>
       <label>الجملة التعريفية تحت العنوان</label>
       <input type="text" data-k="slogan" maxlength="110" placeholder="مثال: أطباق مميزة تُحضَّر بحب">
       <label>الصورة الرئيسية</label><div class="img-up" data-img="cover"></div>
@@ -250,10 +250,10 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
       <div class="colors" id="colors"></div>
     </div>
 
-    <div class="box">
+    <div class="box" id="aboutBox">
       <h3>من نحن <small>قصتنا</small></h3>
-      <div data-for="restaurant"><label>صورة من داخل المطعم</label><div class="img-up" data-img="inside"></div></div>
-      <div data-for="restaurant"><label>الكلمة الصغيرة فوق العنوان</label><input type="text" data-k="aboutKicker" maxlength="25" placeholder="قصتنا"></div>
+      <div><label>صورة القسم</label><div class="img-up" data-img="inside"></div></div>
+      <div><label>الكلمة الصغيرة فوق العنوان</label><input type="text" data-k="aboutKicker" maxlength="25" placeholder="قصتنا"></div>
       <label>عنوان القسم</label>
       <input type="text" data-k="aboutTitle" maxlength="70" placeholder="مثال: مكان يجمع الطعم الطيب والأجواء الجميلة">
       <label>نبذة عنكم</label>
@@ -278,9 +278,32 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
     </div>
 
     <div class="box" data-for="company">
-      <h3>الخدمات أو المنتجات <small>(حتى 12)</small></h3>
-      <div id="srvList"></div>
+      <h3>شريط المميزات <small>4 نقاط تحت الواجهة</small></h3>
+      <div id="featEd"></div>
+    </div>
+
+    <div class="box" data-for="company">
+      <h3>الخدمات أو الأقسام <small>(حتى 12)</small></h3>
+      <div class="row"><div><label>الكلمة الصغيرة</label><input type="text" data-k="servicesKicker" maxlength="25" placeholder="ماذا نقدم"></div><div><label>عنوان القسم</label><input type="text" data-k="servicesTitle" maxlength="50" placeholder="خدماتنا"></div></div>
+      <div id="srvList" style="margin-top:12px"></div>
       <button class="btn btn-g btn-sm" id="addSrv">+ إضافة خدمة</button>
+    </div>
+
+    <div class="box" data-for="company" id="worksBox">
+      <h3>الأعمال أو المنتجات <small>مشاريع، منتجات، عقارات…</small></h3>
+      <div class="row"><div><label>اسم القسم</label><input type="text" data-k="worksTitle" maxlength="25" placeholder="أعمالنا / منتجاتنا / عقاراتنا"></div><div><label>الكلمة الصغيرة</label><input type="text" data-k="worksKicker" maxlength="25" placeholder="من أعمالنا"></div></div>
+      <div id="wkList" style="margin-top:12px"></div>
+      <button class="btn btn-g btn-sm" id="addWk" type="button">+ إضافة عنصر</button>
+    </div>
+
+    <div class="box" data-for="company" id="statsBox">
+      <h3>أرقام وإنجازات <small>اختياري، حتى 4</small></h3>
+      <div id="stEd"></div>
+    </div>
+
+    <div class="box" data-for="company">
+      <h3>دعوة للتواصل <small>الشريط قبل معلومات التواصل</small></h3>
+      <div class="row"><div><label>العنوان</label><input type="text" data-k="ctaTitle" maxlength="60" placeholder="ابدأ مشروعك معنا اليوم"></div><div><label>نص الزر</label><input type="text" data-k="ctaBtn" maxlength="25" placeholder="اطلب عرض سعر"></div></div>
     </div>
 
     <div class="box" data-for="restaurant">
@@ -362,6 +385,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
 <script src="config.js"></script>
 <script src="templates.js"></script>
 <script src="restaurant.js"></script>
+<script src="company.js"></script>
 <script src="pwa.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -425,8 +449,9 @@ $$('.type').forEach(el => el.onclick = () => {
 
 // ---------- القوالب ----------
 const RT = window.RestaurantTemplates;
-const ALLT = () => Object.assign({}, T.TPL, RT.TPL);
-const sampleFor = id => RT.TPL[id] ? RT.sample(id) : T.SAMPLE;
+const ALLT = () => Object.assign({}, T.TPL, RT.TPL, window.CompanyTemplates.TPL);
+const CT = window.CompanyTemplates;
+const sampleFor = id => RT.TPL[id] ? RT.sample(id) : CT.sample(id);
 let tplsDone = '';
 function renderTpls() {
   if (tplsDone === ST.type) return; tplsDone = ST.type;
@@ -439,10 +464,13 @@ function renderTpls() {
     el.onclick = () => {
       const id = el.dataset.tpl;
       if (ST.template !== id) ST.data.color = '';
-      if (ST.type === 'restaurant') {
-        const smp = RT.sample(id);
-        if (!ST.data.menu) ST.data = smp;
-        else ['cover', 'inside'].forEach(k => { if (!ST.data[k] || /^img\//.test(ST.data[k])) ST.data[k] = smp[k]; });
+      if (ST.type === 'restaurant' || ST.type === 'company') {
+        const smp = ST.type === 'restaurant' ? RT.sample(id) : CT.sample(id), key = ST.type === 'restaurant' ? 'menu' : 'works';
+        if (!ST.data[key]) ST.data = smp;
+        else {
+          ['cover', 'inside'].forEach(k => { if (!ST.data[k] || /^img\//.test(ST.data[k])) ST.data[k] = smp[k]; });
+          ['works', 'services'].forEach(k => (ST.data[k] || []).forEach((x, i) => { if (/^img\//.test(x.img || '')) x.img = ((smp[k] || [])[i] || {}).img || ''; }));
+        }
       }
       ST.template = id; go(3);
     };
@@ -493,7 +521,9 @@ function fillForm() {
     imgBox($('[data-img=inside]'), () => d.inside, v => d.inside = v, 1400);
     $$('[data-b]').forEach(i => { i.checked = d[i.dataset.b] !== false; i.onchange = () => d[i.dataset.b] = i.checked; });
     renderMenu();
-  } else renderSrv();
+  } else { renderSrv(); renderWorks(); renderStats(); renderFeats(); }
+  const ab = $('#aboutBox');
+  if (ST.type === 'company') $('#statsBox').before(ab); else $('#colors').closest('.box').after(ab);
   renderColors(); renderGal(); refreshPv(true);
   $('#slugPre').textContent = DEMO ? 'site.html?s=' : SITE_DOMAIN.replace(/^https?:\/\//, '') + '/';
   const si = $('#slug');
@@ -536,6 +566,37 @@ $('#galIn').onchange = async e => {
   }
   e.target.value = ''; renderGal(); refreshPv(true);
 };
+
+// ---------- محررات الشركات ----------
+function renderWorks() {
+  const L = ST.data.works = ST.data.works || [];
+  $('#wkList').innerHTML = L.map((w, i) => `<div class="it">
+    <label class="ph" style="${w.img ? `background-image:url('${escA(w.img)}')` : ''}">${w.img ? '' : '+ صورة'}<input type="file" accept="image/*" hidden data-wimg="${i}"></label>
+    <div class="f">
+      <input type="text" placeholder="الاسم (مثال: فيلا 4 غرف، كنبة فاخرة)" value="${escA(w.title)}" data-wf="${i}-title" maxlength="50">
+      <input type="text" placeholder="وصف قصير أو الموقع (اختياري)" value="${escA(w.sub)}" data-wf="${i}-sub" maxlength="50">
+      <input type="text" placeholder="السعر (اختياري)" value="${escA(w.price)}" data-wf="${i}-price" maxlength="20" inputmode="numeric">
+      <input type="text" placeholder="شارة صغيرة (اختياري): للبيع، جديد…" value="${escA(w.tag)}" data-wf="${i}-tag" maxlength="15">
+      <div class="a">${w.img ? `<button type="button" class="btn btn-g btn-sm" data-wrimg="${i}">حذف الصورة</button>` : ''}<button type="button" class="btn btn-g btn-sm" data-wdel="${i}">حذف</button></div>
+    </div></div>`).join('') || '<p class="hint" style="margin-bottom:12px">أضف أول عنصر</p>';
+  $$('[data-wf]').forEach(e => e.oninput = () => { const [i, f] = e.dataset.wf.split('-'); L[+i][f] = e.value; });
+  $$('[data-wdel]').forEach(b => b.onclick = () => { L.splice(+b.dataset.wdel, 1); renderWorks(); });
+  $$('[data-wrimg]').forEach(b => b.onclick = () => { L[+b.dataset.wrimg].img = ''; renderWorks(); });
+  $$('[data-wimg]').forEach(e => e.onchange = async () => { const f = e.files[0]; if (!f) return; try { L[+e.dataset.wimg].img = await compress(f, 900); } catch (x) { toast('تعذر قراءة الصورة'); } renderWorks(); refreshPv(true); });
+  $('#addWk').style.display = L.length >= 12 ? 'none' : '';
+}
+$('#addWk').onclick = () => { ST.data.works.push({ title: '' }); renderWorks(); };
+function renderStats() {
+  const L = ST.data.stats = ST.data.stats || [];
+  while (L.length < 4) L.push({ num: '', label: '' });
+  $('#stEd').innerHTML = L.slice(0, 4).map((s, i) => `<div class="row" style="grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px"><input type="text" placeholder="200+" value="${escA(s.num)}" data-sf="${i}-num" maxlength="8" style="text-align:center;font-weight:800"><input type="text" placeholder="مثال: مشروع منجز" value="${escA(s.label)}" data-sf="${i}-label" maxlength="25"></div>`).join('');
+  $$('[data-sf]').forEach(e => e.oninput = () => { const [i, f] = e.dataset.sf.split('-'); L[+i][f] = e.value; });
+}
+function renderFeats() {
+  const L = ST.data.features = (ST.data.features && ST.data.features.length ? ST.data.features : ['جودة عالية|نهتم بكل التفاصيل', 'خبرة طويلة|سنوات من العمل', 'أسعار مناسبة|قيمة تستحق', 'دعم مستمر|نحن معك دائماً']).slice(0, 4);
+  $('#featEd').innerHTML = L.map((f, i) => { const [b, t] = String(f).split('|'); return `<div class="row" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><input type="text" value="${escA(b)}" data-ff="${i}-0" maxlength="20" placeholder="العنوان"><input type="text" value="${escA(t || '')}" data-ff="${i}-1" maxlength="25" placeholder="وصف قصير"></div>`; }).join('');
+  $$('[data-ff]').forEach(e => e.oninput = () => { const [i, k] = e.dataset.ff.split('-').map(Number); const p = String(L[i]).split('|'); p[k] = e.value.replace(/\|/g, ''); L[i] = p[0] + '|' + (p[1] || ''); });
+}
 
 // ---------- محرر المنيو ----------
 const escA = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -673,7 +734,11 @@ $('#pubBtn').onclick = async () => {
   if (ST.type === 'restaurant') {
     d.menu = (d.menu || []).map(c => ({ ...c, items: (c.items || []).filter(i => (i.name || '').trim()) })).filter(c => c.items.length);
     delete d.services;
-  } else d.services = (d.services || []).filter(s => (s.title || '').trim() || (s.desc || '').trim());
+  } else {
+    d.services = (d.services || []).filter(s => (s.title || '').trim() || (s.desc || '').trim());
+    d.works = (d.works || []).filter(w => (w.title || '').trim() || w.img);
+    d.stats = (d.stats || []).filter(x => (x.num || '').trim());
+  }
   const b = $('#pubBtn'), txt = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span> جارِ النشر…';
   try {
     const ik = 'k' + hashStr([d.logo, d.color, d.name, ST.template].join('|'));
