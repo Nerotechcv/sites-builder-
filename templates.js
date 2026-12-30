@@ -80,6 +80,7 @@ footer .made{opacity:.55;font-size:.8rem;margin-top:10px}
 .lb.on{display:grid}.lb img{max-height:90vh;border-radius:10px}
 .reveal{opacity:0;transform:translateY(24px);transition:.7s ease}.reveal.in{opacity:1;transform:none}
 .map{margin-top:22px;border-radius:16px;overflow:hidden;display:block;text-align:center;padding:14px;font-weight:700}
+@media(min-width:1440px){body{zoom:1.12}}@media(min-width:1650px){body{zoom:1.25}}@media(min-width:1900px){body{zoom:1.4}}@media(min-width:2300px){body{zoom:1.6}}
 @media(max-width:760px){
  section{padding:60px 0}
  .links{position:absolute;top:70px;inset-inline:0;flex-direction:column;gap:0;display:none;padding:8px 0}
