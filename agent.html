@@ -195,5 +195,15 @@ $('#naBtn').onclick = async () => {
   $('#naName').value = $('#naPass').value = ''; load();
 };
 </script>
+
+<style>.pwe{position:relative}.pwe input{width:100%;padding-left:46px!important}.pwe .eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:#8a94a6;padding:7px;display:grid;place-items:center;border-radius:8px}.pwe .eye:hover{color:#f0a020}</style>
+<script>(function(){
+const O='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const C='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 4.1-5.1M9.9 5.2A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+window.addEye=function(inp){if(!inp||inp.closest('.pwe'))return;const cs=getComputedStyle(inp),w=document.createElement('div');w.className='pwe';w.style.margin=cs.margin;inp.style.margin='0';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.type='password';
+const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','إظهار كلمة السر');b.innerHTML=O;
+b.onclick=()=>{const s=inp.type==='password';inp.type=s?'text':'password';b.innerHTML=s?C:O;b.setAttribute('aria-label',s?'إخفاء كلمة السر':'إظهار كلمة السر');inp.focus()};w.appendChild(b)};
+})();</script>
+<script>addEye(document.getElementById('agp'));addEye(document.getElementById('adp'));</script>
 </body>
 </html>
