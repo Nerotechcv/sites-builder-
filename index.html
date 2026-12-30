@@ -695,7 +695,8 @@ $('#editBtn').onclick = () => go(3);
 go(0);
 { let ev = null;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; $('#instB').hidden = false; });
+  const mob = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 900px)').matches;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (mob) $('#instB').hidden = false; });
   $('#instB').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $('#instB').hidden = true; };
   addEventListener('appinstalled', () => $('#instB').hidden = true);
 }
