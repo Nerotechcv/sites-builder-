@@ -75,7 +75,7 @@ ${icon ? `<link rel="apple-touch-icon" href="${esc(icon)}">` : ''}
 <script>{
 const K='nsi_${slug}',bar=document.getElementById('nsi');let ev=null;
 const off=()=>false;
-const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone||!(matchMedia('(pointer: coarse)').matches||matchMedia('(max-width: 900px)').matches);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('${DEMO ? 'sw.js' : '/sw.js'}').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!sa&&!off())bar.classList.add('on')});
 const ua=navigator.userAgent,inapp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Line\\//i.test(ua);
