@@ -115,7 +115,6 @@ footer .m{opacity:.55;font-size:.8rem;margin-top:10px}
 .fwa{position:fixed;bottom:20px;left:20px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(37,211,102,.4)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;place-items:center;z-index:99;padding:20px}.lb.on{display:grid}.lb img{max-height:90vh;border-radius:12px}
 .rv{opacity:0;transform:translateY(22px);transition:.7s}.rv.in{opacity:1;transform:none}
-@media(min-width:1440px){body{zoom:1.12}}@media(min-width:1650px){body{zoom:1.25}}@media(min-width:1900px){body{zoom:1.4}}@media(min-width:2300px){body{zoom:1.6}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
 @media(max-width:860px){
  section{padding:60px 0}
