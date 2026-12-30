@@ -316,6 +316,7 @@ span[data-for]{display:none!important}body.t-company span[data-for=company],body
 
     <div class="box">
       <h3>معرض الصور <small>(حتى 8 صور، اختياري)</small></h3>
+      <div class="row" style="margin-bottom:12px"><div><label>الكلمة الصغيرة</label><input type="text" data-k="galleryKicker" maxlength="25" placeholder="معرض الصور"></div><div><label>عنوان القسم</label><input type="text" data-k="galleryTitle" maxlength="50" placeholder="لقطات من عملنا"></div></div>
       <div class="gal" id="gal"></div>
       <label class="btn btn-g btn-sm" style="margin:0;display:inline-flex">+ إضافة صور<input type="file" accept="image/*" multiple hidden id="galIn"></label>
     </div>
@@ -521,8 +522,8 @@ function fillForm() {
   imgBox($('[data-img=logo]'), () => d.logo, v => d.logo = v, 500, 'image/png');
   imgBox($('[data-img=cover]'), () => d.cover, v => d.cover = v, 1600);
   document.body.className = 't-' + ST.type;
+  imgBox($('[data-img=inside]'), () => d.inside, v => d.inside = v, 1400);
   if (ST.type === 'restaurant') {
-    imgBox($('[data-img=inside]'), () => d.inside, v => d.inside = v, 1400);
     $$('[data-b]').forEach(i => { i.checked = d[i.dataset.b] !== false; i.onchange = () => d[i.dataset.b] = i.checked; });
     renderMenu();
   } else { renderSrv(); renderWorks(); renderStats(); renderFeats(); }

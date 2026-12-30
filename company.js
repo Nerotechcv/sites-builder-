@@ -271,7 +271,7 @@ body.estate{--bg:#f4f6f9;--tx:#14202f;--mut:#667085;--card:#fff;--line:#e4e8ef;-
   ${wa ? `<div style="margin-top:24px"><a class="btn btn-a" href="${waL('مرحباً، أريد معرفة المزيد')}"${tg}>${ic('wa', 18)} تحدث معنا</a></div>` : ''}</div>
 </div></section>` : '';
     const statsH = st.length ? `<section style="padding-top:0"><div class="wrap"><div class="stw rv"><div class="stats">${st.slice(0, 4).map(s => `<div><b>${esc(s.num)}</b><span>${esc(s.label || '')}</span></div>`).join('')}</div></div></div></section>` : '';
-    const galH = gal.length ? `<section id="gallery" style="padding-top:0"><div class="wrap">${hd('معرض الصور', 'لقطات من عملنا')}<div class="gal">${gal.map(g => `<img src="${esc(g)}" alt="" loading="lazy" onclick="lbx(this.src)">`).join('')}</div></div></section>` : '';
+    const galH = gal.length ? `<section id="gallery" style="padding-top:0"><div class="wrap">${hd(d.galleryKicker || 'معرض الصور', d.galleryTitle || 'لقطات من عملنا')}<div class="gal">${gal.map(g => `<img src="${esc(g)}" alt="" loading="lazy" onclick="lbx(this.src)">`).join('')}</div></div></section>` : '';
     const ctaH = wa ? `<section class="cta" style="padding-top:0"><div class="wrap"><div class="box rv">${t.id === 'solstice' ? `<h2 class="h2" style="margin-bottom:22px">${accent(d.ctaTitle || 'لنصنع شيئاً استثنائياً معاً')}</h2>` : `<h2 class="h2">${accent(d.ctaTitle || 'ابدأ مشروعك معنا اليوم')}</h2>`}<a class="btn btn-a" href="${waL('مرحباً، أريد البدء معكم')}"${tg}>${esc(d.ctaBtn || 'اطلب عرض سعر')} ${ic('arrow', 18)}</a></div></div></section>` : '';
     const items = [
       d.phone && ['phone', 'الهاتف', d.phone, 'tel:' + String(d.phone).replace(/[^\d+]/g, '')],
