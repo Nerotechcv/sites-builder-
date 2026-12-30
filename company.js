@@ -176,7 +176,7 @@ body.estate{--bg:#f4f6f9;--tx:#14202f;--mut:#667085;--card:#fff;--line:#e4e8ef;-
 .estate .h2{font-weight:800}
 .estate .nav{background:var(--nv);color:#fff}
 @media(max-width:860px){.estate .links{background:var(--nv)}}
-.estate .hero{position:relative;background:var(--nv);color:#fff;padding:70px 0 140px;overflow:hidden;border-radius:0 0 50% 50%/0 0 60px 60px}
+.estate .hero{position:relative;background:var(--nv);color:#fff;padding:70px 0 140px;overflow:hidden}
 .estate .hero .bg{position:absolute;inset:0;background-size:cover;background-position:left center}
 .estate .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(15,27,45,.97) 30%,rgba(15,27,45,.6) 55%,rgba(15,27,45,.1))}
 .estate .hero .in{position:relative;z-index:2;max-width:580px}
@@ -185,10 +185,11 @@ body.estate{--bg:#f4f6f9;--tx:#14202f;--mut:#667085;--card:#fff;--line:#e4e8ef;-
 .estate .hero h1 em{font-style:normal;color:var(--a)}
 .estate .hero p{opacity:.88;font-size:1.12rem;margin-bottom:28px}
 .estate .fw{position:relative;z-index:3;margin-top:-80px}
-.estate .feats{background:var(--nv);color:#fff;border-radius:20px;box-shadow:0 30px 60px -25px rgba(15,27,45,.6);text-align:center}
-.estate .feats div{flex-direction:column;justify-content:center;gap:6px}
-.estate .feats div+div{border-inline-start:1px solid rgba(255,255,255,.1)}
-.estate .feats small{color:rgba(255,255,255,.65)}
+.estate .feats{background:#fff;color:var(--tx);border-radius:20px;box-shadow:0 30px 60px -20px rgba(15,27,45,.45);text-align:center;border-bottom:4px solid var(--a)}
+.estate .feats div{flex-direction:column;justify-content:center;gap:6px;padding:24px 18px}
+.estate .feats div+div{border-inline-start:1px solid var(--line)}
+.estate .feats svg{width:54px;height:54px;padding:12px;border-radius:50%;background:#fbf3e3;color:#b8862d}
+.estate .feats small{color:var(--mut)}
 .estate .hd{text-align:start;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .estate .eb::after{display:none}
 .estate .sv{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;transition:.3s}
