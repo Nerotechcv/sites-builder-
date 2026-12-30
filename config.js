@@ -114,6 +114,14 @@ async function demoApi(p) {
       const s2 = sites[r.slug];
       return { ok: true, slug: r.slug, name: (s2 && s2.data && s2.data.name) || r.slug, orders: _get('orders', []).filter(x => x.slug === r.slug), now: Date.now() };
     }
+    case 'ordersDay':
+    case 'clearOrders': {
+      const r = find(p.password); if (!r || !r.slug) return { ok: false, error: 'كلمة السر غير صحيحة' };
+      const dk = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      const all = _get('orders', []), mine = o => o.slug === r.slug && dk(o.created) === p.day;
+      if (p.action === 'ordersDay') return { ok: true, day: p.day, orders: all.filter(mine) };
+      _set('orders', all.filter(o => !mine(o))); return { ok: true, deleted: all.filter(mine).length };
+    }
     case 'orderStatus': {
       const orders = _get('orders', []); const o = orders.find(x => x.id === p.id); if (o) o.status = p.status; _set('orders', orders);
       return { ok: true };

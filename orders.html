@@ -46,7 +46,7 @@ button,input{font:inherit;color:inherit}
 .it li b{background:#eef2f8;border-radius:.5rem;padding:0 .6rem;min-width:2.6rem;text-align:center;font-size:1.2rem}
 .note{background:#fff7e6;border-radius:.7rem;padding:.6rem .8rem;font-size:1.1rem;font-weight:700}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.ft .tot{font-weight:800;font-size:1.25rem}
+.ft{flex-wrap:wrap}.ft .tot{font-weight:800;font-size:1.25rem;white-space:nowrap}.act{flex-wrap:wrap}
 .act{display:flex;gap:6px}
 .del{background:none;border:0;color:var(--mut);font-size:.9rem;cursor:pointer;padding:.2rem;align-self:flex-start;font-weight:700}
 .del:hover{color:var(--new)}.del.sure{color:#fff;background:var(--new);border-radius:.6rem;padding:.45rem .8rem}
@@ -60,7 +60,19 @@ button,input{font:inherit;color:inherit}
 .qc .q{display:grid;place-items:center;margin-bottom:8px}.qc .q svg{width:170px;height:170px}
 .qc p{font-size:.9rem;color:var(--mut)}
 .sound{display:flex;align-items:center;gap:6px}
-@media print{.top,.tabs,.qbar,#ordersV{display:none!important}body{background:#fff}.qrw{padding:0}.qgrid{grid-template-columns:repeat(3,1fr)}}
+.dayb{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.dayb select{padding:.5rem .7rem;border-radius:.7rem;border:1px solid var(--line);background:#fff;font-weight:700}
+#clrB.sure{background:var(--new);color:#fff;border-color:var(--new)}
+#rep{display:none}
+#rep h1{font-size:22px;margin-bottom:2px}#rep .sub{color:#555;margin-bottom:14px;font-size:13px}
+#rep .sm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+#rep .sm div{border:1.5px solid #222;border-radius:10px;padding:10px;text-align:center}#rep .sm b{display:block;font-size:20px}
+#rep table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px}
+#rep th,#rep td{border:1px solid #bbb;padding:6px 7px;text-align:right;vertical-align:top}
+#rep th{background:#eee}#rep tr.cx td{color:#999;text-decoration:line-through}
+#rep h3{font-size:15px;margin:6px 0}#rep .ft{color:#777;font-size:11px;margin-top:20px;text-align:center}
+@media print{body.pr-rep>*:not(#rep){display:none!important}body.pr-rep #rep{display:block!important;font-size:13px}body.pr-rep{background:#fff;font-size:13px}
+.top,.tabs,.qbar,#ordersV{display:none!important}body{background:#fff}.qrw{padding:0}.qgrid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -85,6 +97,12 @@ button,input{font:inherit;color:inherit}
       <button class="tab on" data-f="new">جديدة <i id="cNew">0</i></button>
       <button class="tab" data-f="preparing">قيد التحضير <i id="cPrep">0</i></button>
       <button class="tab" data-f="done">جاهزة <i id="cDone">0</i></button>
+      <span style="flex:1"></span>
+      <div class="dayb">
+        <select id="dsel"><option value="0">طلبات اليوم</option><option value="1">طلبات أمس</option></select>
+        <button class="btn btn-g btn-sm" id="pdfB">📄 تنزيل PDF</button>
+        <button class="btn btn-g btn-sm" id="clrB">🗑 مسح الطلبات</button>
+      </div>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -100,6 +118,7 @@ button,input{font:inherit;color:inherit}
   </div>
 </div>
 
+<div id="rep"></div>
 <script src="config.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -185,6 +204,41 @@ function draw(fresh = []) {
 }
 setInterval(() => PW && draw(), 30000);
 $$('.tab').forEach(t => t.onclick = () => { filter = t.dataset.f; $$('.tab').forEach(x => x.classList.toggle('on', x === t)); draw(); });
+
+
+// ---------- تقرير اليوم ومسح الطلبات ----------
+const dayStr = off => { const d = new Date(Date.now() - off * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const stName = { new: 'جديد', preparing: 'قيد التحضير', done: 'جاهز', cancelled: 'ملغى' };
+$('#pdfB').onclick = async () => {
+  const b = $('#pdfB'), day = dayStr(+$('#dsel').value); b.disabled = true; b.textContent = '…';
+  try {
+    const r = await api({ action: 'ordersDay', password: PW, day });
+    if (!r.ok) throw new Error(r.error);
+    const L = (r.orders || []).sort((a, c) => a.created - c.created), ok = L.filter(o => o.status !== 'cancelled');
+    const total = ok.reduce((a, o) => a + (+o.total || 0), 0), cnt = {};
+    ok.forEach(o => (o.items || []).forEach(i => cnt[i.n] = (cnt[i.n] || 0) + (+i.q || 0)));
+    const top = Object.entries(cnt).sort((a, c) => c[1] - a[1]).slice(0, 10);
+    const tm = t => new Date(t).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+    $('#rep').innerHTML = `<h1>${esc(NAME)}</h1><div class="sub">تقرير طلبات الطاولات · يوم ${day} · طُبع ${new Date().toLocaleString('ar-IQ')}</div>
+      <div class="sm"><div><b>${ok.length}</b>عدد الطلبات</div><div><b>${F(total)}</b>مجموع المبيعات</div><div><b>${L.length - ok.length}</b>طلبات ملغاة</div></div>
+      ${L.length ? `<table><thead><tr><th>#</th><th>الوقت</th><th>الطاولة</th><th>الأطباق</th><th>المجموع</th><th>الحالة</th></tr></thead><tbody>${L.map(o => `<tr class="${o.status === 'cancelled' ? 'cx' : ''}"><td>${esc(o.no)}</td><td>${tm(o.created)}</td><td>${esc(o.table)}</td><td>${(o.items || []).map(i => esc(i.n) + ' × ' + esc(i.q)).join('<br>')}${o.note ? '<br><i>📝 ' + esc(o.note) + '</i>' : ''}</td><td>${o.total ? F(o.total) : ''}</td><td>${stName[o.status] || esc(o.status)}</td></tr>`).join('')}</tbody></table>` : '<p>لا توجد طلبات في هذا اليوم.</p>'}
+      ${top.length ? `<h3>الأطباق الأكثر طلباً</h3><table><tbody>${top.map(t => `<tr><td>${esc(t[0])}</td><td style="width:90px">${t[1]}</td></tr>`).join('')}</tbody></table>` : ''}
+      <div class="ft">Neron Sites · site.neronpower.com</div>`;
+    const old = document.title; document.title = 'طلبات ' + NAME + ' ' + day;
+    document.body.classList.add('pr-rep');
+    const done = () => { document.body.classList.remove('pr-rep'); document.title = old; removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); setTimeout(() => print(), 100);
+  } catch (e) { alert(e.message || 'تعذر تجهيز التقرير'); }
+  finally { b.disabled = false; b.textContent = '📄 تنزيل PDF'; }
+};
+$('#clrB').onclick = async () => {
+  const b = $('#clrB'), off = +$('#dsel').value, lbl = off ? 'أمس' : 'اليوم';
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'اضغط مرة ثانية لمسح كل طلبات ' + lbl; setTimeout(() => { b.classList.remove('sure'); b.textContent = '🗑 مسح الطلبات'; }, 4000); return; }
+  b.disabled = true; b.textContent = '…';
+  try { const r = await api({ action: 'clearOrders', password: PW, day: dayStr(off) }); if (!r.ok) throw new Error(r.error); seen = null; await poll(); }
+  catch (e) { alert(e.message || 'تعذر المسح'); }
+  finally { b.disabled = false; b.classList.remove('sure'); b.textContent = '🗑 مسح الطلبات'; }
+};
 
 // ---------- QR ----------
 $('#qrB').onclick = () => { $('#ordersV').hidden = true; $('#qrV').hidden = false; if (!$('#qgrid').children.length) genQR(); };
